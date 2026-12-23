@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f8f2">
+    <meta name="description" content="FreshMart — bách hóa tiện lợi, giao hàng tận nhà.">
+    <title>FreshMart — Bách Hóa Trực Tuyến</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#store" aria-label="FreshMart, về cửa hàng">
+        <span class="brand-symbol" aria-hidden="true">F</span>
+        <span class="brand-copy">
+          <strong>FreshMart</strong>
+          <small>Bách Hóa Trực Tuyến</small>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-link customer-nav-link active" type="button" data-view="store" aria-current="page">
+          Cửa hàng
+        </button>
+        <button class="nav-link customer-nav-link" type="button" data-view="cart">
+          Giỏ hàng <span id="cartBadge" class="nav-badge">0</span>
+        </button>
+        <button class="nav-link customer-nav-link" type="button" data-view="account">Tài khoản &amp; Đơn hàng</button>
+        <button id="sellerNav" class="nav-link" type="button" data-view="seller" hidden>
+          Quản lý cửa hàng
+        </button>
+      </nav>
+
+      <div class="header-account">
+        <span class="header-account-icon" aria-hidden="true">♙</span>
+        <label for="customerSelect" class="sr-only">Chọn tài khoản</label>
+        <select id="customerSelect" aria-label="Chọn tài khoản khách hàng"></select>
+      </div>
+    </header>
+
+    <main>
+      <section id="storeView" class="page-view active" data-page="store">
+        <div class="hero-wrap">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="hero-kicker"><span aria-hidden="true">✦</span> Tươi ngon mỗi ngày</span>
+              <h1>Chọn điều tươi mới,<br><em>trao gửi yêu thương.</em></h1>
+              <p>Thực phẩm và nhu yếu phẩm cho cả nhà, giao tận cửa với trải nghiệm mua sắm thật nhẹ nhàng.</p>
+              <div class="hero-actions">
+                <button class="button button-light" type="button" data-view="store">
+                  Khám phá sản phẩm <span aria-hidden="true">↘</span>
+                </button>
+                <span class="hero-note"><span class="hero-check">✓</span> Thanh toán khi nhận hàng</span>
+              </div>
+              <div class="hero-perks">
+                <span><span aria-hidden="true">🚚</span> Giao hàng tận nhà</span>
+                <span><span aria-hidden="true">↺</span> Đổi trả dễ dàng trong 7 ngày*</span>
+              </div>
+            </div>
+            <div class="hero-illustration" aria-hidden="true">
+              <div class="hero-sun"></div>
+              <span class="hero-fruit fruit-one">🍊</span>
+              <span class="hero-fruit fruit-two">🥬</span>
+              <span class="hero-fruit fruit-three">🥛</span>
+              <span class="hero-flower">✿</span>
+              <span class="hero-sparkle sparkle-one">✦</span>
+              <span class="hero-sparkle sparkle-two">✧</span>
+              <div class="hero-basket"><span>🥕</span><span>🍞</span><span>🍎</span></div>
+            </div>
+            <span class="hero-index" aria-hidden="true">FRESH · DAILY · LOCAL</span>
+          </div>
+        </div>
+
+        <div class="content-wrap store-content">
+          <div class="section-title-row">
+            <div>
+              <p class="eyebrow">Ghé thăm gian hàng</p>
+              <h2>Món ngon cho hôm nay</h2>
+            </div>
+            <span id="productCount" class="result-count">Đang tải sản phẩm…</span>
+          </div>
+
+          <div class="catalog-toolbar">
+            <label class="search-field">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <span class="sr-only">Tìm sản phẩm</span>
+              <input id="productSearch" type="search" placeholder="Bạn đang tìm món gì?" autocomplete="off">
+            </label>
+            <label class="available-filter">
+              <input id="inStockOnly" type="checkbox">
+              <span class="fake-check" aria-hidden="true"></span>
+              Còn hàng
+            </label>
+            <label class="sort-control">
+              <span>Sắp xếp</span>
+              <select id="sortProducts" aria-label="Sắp xếp sản phẩm">
+                <option value="featured">Nổi bật</option>
+                <option value="price-asc">Giá thấp đến cao</option>
+                <option value="price-desc">Giá cao đến thấp</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="productGrid" class="product-grid" aria-live="polite"></div>
+          <p id="catalogMessage" class="empty-state" hidden></p>
+
+          <div class="store-promise">
+            <span class="promise-mark" aria-hidden="true">✳</span>
+            <div>
+              <strong>Niềm vui mua sắm, bắt đầu từ điều tử tế.</strong>
+              <p>Chọn món bạn cần, chúng tôi chuẩn bị chu đáo và giao đến tận nhà.</p>
+            </div>
+            <button type="button" class="text-button" data-view="account">Xem đơn hàng <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="cartView" class="page-view" data-page="cart" hidden>
+        <div class="subpage-banner">
+          <div class="content-wrap">
+            <p class="eyebrow">Mua sắm của bạn</p>
+            <h1>Giỏ hàng &amp; Thanh toán</h1>
+            <p>Kiểm tra lựa chọn và gửi đơn hàng đến cửa nhà bạn.</p>
+          </div>
+        </div>
+        <div class="content-wrap checkout-page">
+          <div id="orderSuccess" class="success-card" hidden>
+            <span class="success-icon" aria-hidden="true">✓</span>
+            <div>
+              <p class="eyebrow">Đặt hàng thành công</p>
+              <h2>Cảm ơn bạn đã mua sắm!</h2>
+              <p>Đơn hàng <strong id="successOrderCode"></strong> đang được chuẩn bị.</p>
+            </div>
+            <div class="success-actions">
+              <button type="button" class="button button-primary" data-view="account">Theo dõi đơn hàng</button>
+              <button type="button" class="text-button" data-view="store">Tiếp tục mua sắm</button>
+            </div>
+          </div>
+
+          <div class="checkout-columns">
+            <section class="checkout-items-panel" aria-labelledby="cartTitle">
+              <div class="section-title-row checkout-title">
+                <div>
+                  <p class="eyebrow">Bước 1 · Kiểm tra giỏ hàng</p>
+                  <h2 id="cartTitle">Sản phẩm đã chọn</h2>
+                </div>
+                <span id="cartItemCount" class="result-count">0 món</span>
+              </div>
+              <div id="cartItems" class="checkout-items"></div>
+              <button class="text-button continue-shopping" type="button" data-view="store">
+                <span aria-hidden="true">←</span> Tiếp tục mua sắm
+              </button>
+            </section>
+
+            <aside class="checkout-side">
+              <section class="recipient-card" aria-labelledby="recipientTitle">
+                <div class="section-title-row compact-title">
+                  <div>
+                    <p class="eyebrow">Bước 2 · Giao đến</p>
+                    <h2 id="recipientTitle">Người nhận</h2>
+                  </div>
+                  <span class="recipient-icon" aria-hidden="true">♙</span>
+                </div>
+                <div class="recipient-info">
+                  <strong id="recipientName">Đang tải thông tin…</strong>
+                  <span id="recipientMembership"></span>
+                  <span id="recipientPhone" class="muted">Số điện thoại: Chưa cập nhật</span>
+                </div>
+                <label class="field-label" for="shippingAddress">Địa chỉ nhận hàng <span>*</span></label>
+                <textarea id="shippingAddress" rows="3" maxlength="1000" required
+                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện…"></textarea>
+                <p id="addressSuggestion" class="address-hint"></p>
+              </section>
+
+              <form id="checkoutForm" class="payment-card">
+                <div class="section-title-row compact-title">
+                  <div>
+                    <p class="eyebrow">Bước 3 · Hoàn tất đơn hàng</p>
+                    <h2>Thanh toán</h2>
+                  </div>
+                  <span class="secure-mark" aria-hidden="true">♡</span>
+                </div>
+                <fieldset class="payment-options">
+                  <legend class="field-label">Chọn phương thức thanh toán</legend>
+                  <label class="payment-option featured-payment">
+                    <input type="radio" name="paymentMethod" value="COD" checked>
+                    <span class="radio-mark"></span>
+                    <span class="payment-symbol" aria-hidden="true">📦</span>
+                    <span class="payment-copy">
+                      <strong>Thanh toán khi nhận hàng</strong>
+                      <small>Thanh toán tiền mặt lúc nhận đơn</small>
+                    </span>
+                    <span class="popular-label">Ưu tiên</span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="BANK_TRANSFER">
+                    <span class="radio-mark"></span>
+                    <span class="payment-symbol" aria-hidden="true">🏦</span>
+                    <span class="payment-copy">
+                      <strong>Chuyển khoản ngân hàng</strong>
+                      <small>Thanh toán qua tài khoản ngân hàng</small>
+                    </span>
+                  </label>
+                  <label class="payment-option">
+                    <input type="radio" name="paymentMethod" value="E_WALLET">
+                    <span class="radio-mark"></span>
+                    <span class="payment-symbol" aria-hidden="true">📱</span>
+                    <span class="payment-copy">
+                      <strong>Ví điện tử</strong>
+                      <small>Thanh toán nhanh chóng, tiện lợi</small>
+                    </span>
+                  </label>
+                </fieldset>
+
+                <label class="field-label" for="orderNote">
+                  Ghi chú giao hàng <span class="optional">(không bắt buộc)</span>
+                </label>
+                <textarea id="orderNote" rows="2" maxlength="2000"
+                  placeholder="Ví dụ: Gọi trước khi giao…"></textarea>
+
+                <div class="price-summary">
+                  <div><span>Tiền hàng</span><strong id="cartSubtotal">0 ₫</strong></div>
+                  <div><span>Phí giao hàng</span><strong id="shippingFee">Miễn phí</strong></div>
+                  <div class="summary-total"><span>Tổng thanh toán</span><strong id="cartTotal">0 ₫</strong></div>
+                </div>
+                <button id="placeOrderButton" class="button button-order" type="submit">
+                  Đặt hàng ngay <span aria-hidden="true">→</span>
+                </button>
+                <p class="checkout-assurance"><span aria-hidden="true">♡</span> Thông tin của bạn được bảo mật</p>
+              </form>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section id="accountView" class="page-view" data-page="account" hidden>
+        <div class="subpage-banner account-banner">
+          <div class="content-wrap">
+            <p class="eyebrow">Xin chào, rất vui gặp lại bạn</p>
+            <h1>Tài khoản &amp; Đơn hàng</h1>
+            <p>Cùng xem lại thông tin và hành trình những món hàng bạn yêu thích.</p>
+          </div>
+        </div>
+        <div class="content-wrap account-page">
+          <section class="member-card" aria-labelledby="memberName">
+            <div class="member-card-top">
+              <span class="member-avatar" aria-hidden="true">♡</span>
+              <span id="memberTier" class="member-tier">Thành viên</span>
+            </div>
+            <div class="member-info">
+              <p class="eyebrow">Thành viên FreshMart</p>
+              <h2 id="memberName">Đang tải thông tin…</h2>
+              <p id="memberCode" class="member-code"></p>
+            </div>
+            <div class="member-contact">
+              <div><span aria-hidden="true">☎</span><span id="memberPhone">Số điện thoại: Chưa cập nhật</span></div>
+              <div><span aria-hidden="true">⌂</span><span id="memberAddress">Địa chỉ: Chưa có địa chỉ lưu</span></div>
+            </div>
+            <button class="button button-white member-shop" type="button" data-view="store">Khám phá cửa hàng</button>
+            <span class="member-watermark" aria-hidden="true">F</span>
+          </section>
+
+          <section class="account-orders" aria-labelledby="ordersTitle">
+            <div class="section-title-row order-title-row">
+              <div>
+                <p class="eyebrow">Hành trình mua sắm</p>
+                <h2 id="ordersTitle">Đơn hàng của tôi</h2>
+              </div>
+              <span id="ordersAccount" class="result-count"></span>
+            </div>
+            <div class="order-filters" role="group" aria-label="Lọc đơn hàng">
+              <button class="filter-chip active" type="button" data-order-filter="all">Tất cả</button>
+              <button class="filter-chip" type="button" data-order-filter="Đang xử lý">Đang xử lý</button>
+              <button class="filter-chip" type="button" data-order-filter="Đang giao hàng">Đang giao hàng</button>
+              <button class="filter-chip" type="button" data-order-filter="Đã giao hàng">Đã giao hàng</button>
+            </div>
+            <div id="ordersList" class="orders-list">
+              <p class="empty-state">Đang tải đơn hàng…</p>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section id="sellerView" class="page-view" data-page="seller" hidden>
+        <div class="subpage-banner seller-banner">
+          <div class="content-wrap seller-banner-inner">
+            <div>
+              <p class="eyebrow">Không gian quản lý</p>
+              <h1>Quản lý cửa hàng</h1>
+              <p>Theo dõi sản phẩm, đơn hàng và chăm sóc khách hàng.</p>
+            </div>
+            <button id="sellerLogoutButton" class="button button-outline" type="button">Đăng xuất</button>
+          </div>
+        </div>
+        <div class="content-wrap seller-page">
+          <nav class="seller-tabs" aria-label="Các khu vực quản lý">
+            <button class="seller-tab active" type="button" data-seller-tab="overview">Tổng quan</button>
+            <button class="seller-tab" type="button" data-seller-tab="products">Sản phẩm</button>
+            <button class="seller-tab" type="button" data-seller-tab="orders">Đơn hàng</button>
+            <button class="seller-tab" type="button" data-seller-tab="tickets">Phiếu hỗ trợ</button>
+          </nav>
+
+          <section class="seller-panel" data-seller-panel="overview">
+            <div class="section-title-row seller-section-heading">
+              <div>
+                <p class="eyebrow">Chào mừng trở lại</p>
+                <h2>Tình hình cửa hàng</h2>
+              </div>
+              <span id="sellerWelcome" class="result-count">Người bán</span>
+            </div>
+            <div id="sellerStats" class="seller-stats"></div>
+            <div class="seller-overview-grid">
+              <section class="seller-card">
+                <div class="seller-card-heading">
+                  <div><p class="eyebrow">Cần chú ý</p><h3>Sản phẩm sắp hết</h3></div>
+                  <span class="seller-card-icon">⌂</span>
+                </div>
+                <div id="lowStockList" class="seller-compact-list"></div>
+              </section>
+              <section class="seller-card">
+                <div class="seller-card-heading">
+                  <div><p class="eyebrow">Mới nhất</p><h3>Đơn cần chuẩn bị</h3></div>
+                  <button class="text-button" type="button" data-seller-tab-link="orders">Xem đơn hàng →</button>
+                </div>
+                <div id="sellerRecentOrders" class="seller-compact-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="seller-panel" data-seller-panel="products" hidden>
+            <div class="section-title-row seller-section-heading">
+              <div><p class="eyebrow">Danh mục hàng hóa</p><h2>Sản phẩm</h2></div>
+              <span id="sellerProductCount" class="result-count"></span>
+            </div>
+            <form id="sellerProductForm" class="seller-form seller-add-product">
+              <div class="seller-card-heading">
+                <div><p class="eyebrow">Bổ sung mặt hàng</p><h3>Thêm sản phẩm mới</h3></div>
+                <span class="seller-card-icon">＋</span>
+              </div>
+              <div class="seller-form-grid">
+                <label class="seller-field seller-field-wide">
+                  <span>Tên sản phẩm <b>*</b></span>
+                  <input name="name" required maxlength="200" placeholder="Tên mặt hàng">
+                </label>
+                <label class="seller-field">
+                  <span>Danh mục</span>
+                  <input name="category" required maxlength="100" value="Bách hóa">
+                </label>
+                <label class="seller-field">
+                  <span>Đơn vị tính</span>
+                  <input name="unit" required maxlength="40" value="Cái">
+                </label>
+                <label class="seller-field">
+                  <span>Giá bán (đ) <b>*</b></span>
+                  <input name="price" type="number" min="0" step="1" required placeholder="0">
+                </label>
+                <label class="seller-field">
+                  <span>Tồn kho <b>*</b></span>
+                  <input name="stock" type="number" min="0" step="1" required placeholder="0">
+                </label>
+                <label class="seller-field seller-field-wide">
+                  <span>Mô tả</span>
+                  <textarea name="description" rows="2" maxlength="2000" placeholder="Thông tin ngắn về sản phẩm"></textarea>
+                </label>
+              </div>
+              <button class="button button-primary" type="submit">Thêm sản phẩm</button>
+            </form>
+            <div id="sellerProductsList" class="seller-products-list"></div>
+          </section>
+
+          <section class="seller-panel" data-seller-panel="orders" hidden>
+            <div class="section-title-row seller-section-heading">
+              <div><p class="eyebrow">Xử lý và giao nhận</p><h2>Đơn hàng khách hàng</h2></div>
+              <span id="sellerOrdersCount" class="result-count"></span>
+            </div>
+            <div id="sellerOrdersList" class="seller-orders-list"></div>
+          </section>
+
+          <section class="seller-panel" data-seller-panel="tickets" hidden>
+            <div class="section-title-row seller-section-heading">
+              <div><p class="eyebrow">Lắng nghe khách hàng</p><h2>Phiếu hỗ trợ</h2></div>
+              <span id="sellerTicketsCount" class="result-count"></span>
+            </div>
+            <div id="sellerTicketsList" class="seller-tickets-list"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <a class="footer-brand" href="#store">FreshMart <span>· Bách Hóa Trực Tuyến</span></a>
+        <p>Chăm chút từng lựa chọn, gửi trọn niềm vui đến nhà.</p>
+        <div class="footer-actions">
+          <button id="refreshButton" class="footer-link" type="button">Cập nhật cửa hàng</button>
+          <button id="resetButton" class="footer-link" type="button">Khôi phục dữ liệu gốc</button>
+        </div>
+        <small>© 2026 FreshMart. Mua sắm vui vẻ mỗi ngày.</small>
+      </div>
+    </footer>
+
+    <button id="chatToggle" class="chat-bubble" type="button" aria-controls="chatDrawer" aria-expanded="false">
+      <span class="chat-bubble-icon" aria-hidden="true">☏</span>
+      <span>Chat với CSKH</span>
+      <span class="chat-online-dot" aria-hidden="true"></span>
+    </button>
+
+    <aside id="chatDrawer" class="chat-drawer" aria-label="Trò chuyện với chăm sóc khách hàng" hidden>
+      <div class="chat-header">
+        <div class="chat-agent-avatar" aria-hidden="true">F</div>
+        <div class="chat-agent-info">
+          <strong>CSKH Trực Tuyến</strong>
+          <span><i></i> Đang sẵn sàng hỗ trợ</span>
+        </div>
+        <button id="closeChatButton" class="chat-close" type="button" aria-label="Thu nhỏ khung trò chuyện">−</button>
+      </div>
+      <div class="chat-welcome">
+        <span class="chat-welcome-icon" aria-hidden="true">✿</span>
+        <strong>Xin chào bạn!</strong>
+        <p>FreshMart có thể giúp gì cho bạn hôm nay?</p>
+      </div>
+      <div class="chat-suggestions" aria-label="Câu hỏi gợi ý">
+        <button type="button" data-question="Kiểm tra đơn hàng của tôi">Kiểm tra đơn hàng của tôi <span>→</span></button>
+        <button type="button" data-question="Tôi đã đặt những sản phẩm gì?">Tôi đã đặt những sản phẩm gì? <span>→</span></button>
+        <button type="button" data-question="Chính sách đổi trả thế nào?">Chính sách đổi trả thế nào? <span>→</span></button>
+        <button type="button" data-question="Tôi cần hỗ trợ về đơn hàng">Tôi cần hỗ trợ về đơn hàng <span>→</span></button>
+      </div>
+      <div id="chatMessages" class="chat-messages" aria-live="polite"></div>
+      <form id="chatForm" class="chat-composer">
+        <label class="sr-only" for="chatInput">Tin nhắn gửi CSKH</label>
+        <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Viết lời nhắn của bạn…"></textarea>
+        <button id="sendChatButton" class="chat-send" type="submit" aria-label="Gửi tin nhắn">➤</button>
+      </form>
+      <p class="chat-caption">FreshMart luôn sẵn lòng lắng nghe bạn</p>
+    </aside>
+
+    <div id="productDetailBackdrop" class="product-detail-backdrop" hidden>
+      <section class="product-detail-dialog" role="dialog" aria-modal="true"
+        aria-labelledby="productDetailTitle">
+        <button id="closeProductDetail" class="product-detail-close" type="button"
+          aria-label="Đóng chi tiết sản phẩm">×</button>
+        <p class="eyebrow">Thông tin từ cửa hàng</p>
+        <h2 id="productDetailTitle">Chi tiết sản phẩm</h2>
+        <div id="productDetailMeta" class="product-detail-meta"></div>
+        <p id="productDetailDescription" class="product-detail-description"></p>
+        <section class="product-review-section" aria-labelledby="productReviewTitle">
+          <div class="section-title-row compact-title">
+            <div>
+              <p class="eyebrow">Chia sẻ trải nghiệm</p>
+              <h3 id="productReviewTitle">Nhận xét của khách hàng</h3>
+            </div>
+            <span id="productReviewSummary" class="result-count"></span>
+          </div>
+          <div id="productCommentsList" class="product-comments-list" aria-live="polite"></div>
+          <form id="productCommentForm" class="product-comment-form">
+            <label class="field-label" for="commentRating">Đánh giá của bạn</label>
+            <select id="commentRating" name="rating">
+              <option value="5">5 sao · Rất hài lòng</option>
+              <option value="4">4 sao · Hài lòng</option>
+              <option value="3">3 sao · Bình thường</option>
+              <option value="2">2 sao · Chưa hài lòng</option>
+              <option value="1">1 sao · Không hài lòng</option>
+            </select>
+            <label class="field-label" for="commentText">Bình luận</label>
+            <textarea id="commentText" name="comment_text" rows="3" maxlength="2000"
+              required placeholder="Chia sẻ cảm nhận thật của bạn về sản phẩm…"></textarea>
+            <button id="submitProductComment" class="button button-primary" type="submit">
+              Gửi nhận xét
+            </button>
+          </form>
+        </section>
+      </section>
+    </div>
+
+    <div id="sellerLoginBackdrop" class="seller-login-backdrop" hidden>
+      <section class="seller-login-card" role="dialog" aria-modal="true" aria-labelledby="sellerLoginTitle">
+        <button id="sellerLoginClose" class="seller-login-close" type="button" aria-label="Đóng">×</button>
+        <span class="seller-login-mark" aria-hidden="true">F</span>
+        <p class="eyebrow">Khu vực dành cho cửa hàng</p>
+        <h2 id="sellerLoginTitle">Đăng nhập người bán</h2>
+        <p class="seller-login-copy">Nhập mã PIN để tiếp tục quản lý cửa hàng.</p>
+        <form id="sellerLoginForm">
+          <label class="seller-field">
+            <span>Mã PIN</span>
+            <input id="sellerPinInput" name="pin" type="password" inputmode="numeric"
+              autocomplete="current-password" maxlength="128" required>
+          </label>
+          <p id="sellerLoginError" class="seller-login-error" role="alert" hidden></p>
+          <button id="sellerLoginSubmit" class="button button-primary button-wide" type="submit">Đăng nhập</button>
+        </form>
+        <p class="seller-login-footnote">Chỉ tài khoản quản lý cửa hàng được phép truy cập.</p>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
