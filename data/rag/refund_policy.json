@@ -1,0 +1,22 @@
+{
+  "label": "REFUND_POLICY",
+  "doc_id": "DOC_REFUND_01",
+  "doc_title": "Chính sách hoàn tiền",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Hoàn tiền theo hình thức thanh toán ban đầu sau khi hàng được kiểm tra và xác nhận đủ điều kiện. Với COD, tiền được hoàn qua chuyển khoản ngân hàng. Ví điện tử và thẻ được hoàn về tài khoản thanh toán ban đầu. Thông thường hoàn tiền trong 3 đến 7 ngày làm việc sau khi nhận lại hàng.",
+  "questions": [
+    "Siêu thị hoàn tiền trong bao lâu?",
+    "Tôi muốn hoàn tiền",
+    "Muốn hoàn tiền đơn hàng",
+    "Hoàn tiền COD như thế nào?",
+    "Tiền hoàn về ví hoặc thẻ có được không?",
+    "Quy trình nhận lại tiền?",
+    "Hoàn tiền mất bao lâu?",
+    "Muốn rút lại tiền đơn hàng",
+    "Hoàn tiền qua tài khoản ngân hàng",
+    "Đổi trả rồi tiền về đâu?",
+    "Có hoàn tiền cho đơn COD không?"
+  ]
+}

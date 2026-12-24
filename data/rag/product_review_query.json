@@ -1,0 +1,28 @@
+{
+  "label": "PRODUCT_REVIEW",
+  "doc_id": "DYNAMIC_PRODUCT_REVIEWS",
+  "doc_title": "Hỏi đáp đánh giá sản phẩm",
+  "category": "PRODUCT_REVIEW",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Thông tin đánh giá được lấy trực tiếp từ bình luận của khách hàng gắn với sản phẩm. Hệ thống cung cấp điểm trung bình, số lượt đánh giá và nội dung bình luận thực tế; không tự suy ra mức hài lòng khi dữ liệu chưa đủ.",
+  "questions": [
+    "Khách hàng bình luận gì về sản phẩm?",
+    "Người mua nhận xét sản phẩm thế nào?",
+    "Khách hàng comment cái gì?",
+    "Khách hàng cmt gì về cafe bán ở đây?",
+    "Người ta đánh giá cà phê như thế nào?",
+    "Cà phê này được bao nhiêu sao?",
+    "Sản phẩm này có tốt không?",
+    "Người dùng nói gì về sản phẩm?",
+    "Rating và bình luận của khách?",
+    "Đánh giá trung bình là bao nhiêu?",
+    "Sản phẩm nào được đánh giá cao nhất?",
+    "Sản phẩm nào có nhiều bình luận tích cực?",
+    "Có bình luận tiêu cực nào không?",
+    "Khách khen hoặc chê món này ra sao?",
+    "Các khách hàng đã đánh giá gạo ST25 thế nào?",
+    "Người mua sữa Vinamilk nói gì?",
+    "Bình luận về rau hữu cơ?"
+  ]
+}

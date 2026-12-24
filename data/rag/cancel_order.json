@@ -1,0 +1,22 @@
+{
+  "label": "CANCEL_ORDER",
+  "doc_id": "DOC_CANCEL_01",
+  "doc_title": "Chính sách hủy đơn",
+  "category": "ORDER_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Đơn hàng có thể hủy miễn phí khi chưa được xác nhận hoặc chưa bàn giao cho đơn vị vận chuyển. Sau khi đơn chuyển sang trạng thái Đang giao hàng, khách hàng cần từ chối nhận hoặc liên hệ hỗ trợ để tạo yêu cầu thu hồi.",
+  "questions": [
+    "Tôi muốn hủy đơn",
+    "Hủy đơn hàng thì làm sao?",
+    "Có thể hủy đơn sau khi đặt không?",
+    "Không muốn nhận hàng nữa",
+    "Đơn đã giao thì hủy thế nào?",
+    "Yêu cầu không nhận đơn",
+    "Làm sao bỏ đơn đã đặt?",
+    "Thay đổi ý không mua nữa",
+    "Hủy đơn trước khi giao",
+    "Đơn đang giao có hủy được không?",
+    "Liên hệ hủy đơn như thế nào?"
+  ]
+}

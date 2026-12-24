@@ -39,11 +39,7 @@ venv/
 ENV/
 env/
 
-# Databases and local data
-*.db
-*.sqlite
-*.sqlite3
-data/
+
 
 # Logs and runtime files
 *.log

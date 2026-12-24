@@ -1,0 +1,26 @@
+{
+  "label": "RETURN_POLICY",
+  "doc_id": "DOC_RETURN_01",
+  "doc_title": "Chính sách đổi trả",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Chính sách đổi trả siêu thị: Khách hàng được hỗ trợ đổi trả sản phẩm trong vòng 7 ngày kể từ thời điểm giao hàng thành công. Điều kiện bắt buộc: sản phẩm còn nguyên tem mác, nguyên bao bì của nhà sản xuất, đầy đủ phụ kiện đi kèm và chưa qua sử dụng. Các trường hợp lỗi kỹ thuật hoặc hư hỏng do vận chuyển được xem xét riêng.",
+  "questions": [
+    "Chính sách đổi trả sản phẩm thế nào?",
+    "Siêu thị đổi trả trong bao nhiêu ngày?",
+    "Điều kiện để đổi hàng là gì?",
+    "Tôi muốn đổi trả",
+    "Tôi muốn hoàn hàng",
+    "Trả đơn lại thì làm sao?",
+    "Quy trình trả hàng như thế nào?",
+    "Làm sao để gửi lại sản phẩm?",
+    "Hoàn lại đơn cũ",
+    "Tôi không muốn giữ sản phẩm này",
+    "Làm sao để đổi lại hàng đã mua?",
+    "Muốn gửi trả hàng qua đơn vị vận chuyển",
+    "Đơn tôi mua có đổi được không?",
+    "Sau bao nhiêu ngày thì không đổi nữa?",
+    "Cần trả lại tem mác không?"
+  ]
+}

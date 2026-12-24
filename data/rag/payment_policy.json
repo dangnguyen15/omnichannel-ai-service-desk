@@ -1,0 +1,22 @@
+{
+  "label": "PAYMENT_POLICY",
+  "doc_id": "DOC_PAY_01",
+  "doc_title": "Chính sách thanh toán",
+  "category": "PAYMENT_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Siêu thị hỗ trợ thanh toán tiền mặt khi nhận hàng (COD), chuyển khoản ngân hàng, ví điện tử MoMo/ZaloPay và thẻ thanh toán trực tiếp một lần.",
+  "questions": [
+    "Shop hỗ trợ những hình thức thanh toán nào?",
+    "Có thanh toán COD không?",
+    "Thanh toán bằng chuyển khoản được không?",
+    "Có ví MoMo hoặc ZaloPay không?",
+    "Có trả bằng thẻ không?",
+    "Các cách thanh toán",
+    "Thanh toán khi nhận hàng",
+    "Trả tiền mặt cho shipper được không?",
+    "Thanh toán bằng ví điện tử",
+    "Có trả góp không?",
+    "Có chấp nhận thẻ tín dụng không?"
+  ]
+}

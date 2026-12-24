@@ -1,0 +1,22 @@
+{
+  "label": "COMPLAINT_PROCESS",
+  "doc_id": "DOC_COMPLAINT_01",
+  "doc_title": "Quy trình xử lý sự cố",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Quy trình xử lý sự cố hàng lỗi hoặc móp méo: khách cung cấp mã đơn hàng và giữ nguyên tình trạng bao bì, tem nhãn. Hệ thống tạo phiếu hỗ trợ TKxxx và điều phối thu hồi, đổi sản phẩm mới hoặc xử lý theo chính sách trong 24 đến 48 giờ làm việc.",
+  "questions": [
+    "Quy trình xử lý hàng lỗi",
+    "Hàng hỏng phải làm gì?",
+    "Khiếu nại sự cố giao hàng",
+    "Tạo phiếu hỗ trợ khi hàng móp",
+    "Thời gian xử lý đổi mới",
+    "Thu hồi hàng lỗi",
+    "Tạo phiếu khiếu nại",
+    "Hàng giao hư thì liên hệ ai?",
+    "Đổi mới trong bao lâu?",
+    "Sản phẩm thiếu hàng",
+    "Giao trễ và yêu cầu hỗ trợ"
+  ]
+}

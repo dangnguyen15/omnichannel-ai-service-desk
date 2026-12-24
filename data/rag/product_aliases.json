@@ -1,0 +1,84 @@
+{
+  "products": [
+    {
+      "product_id": "SP001",
+      "canonical_name": "Nồi chiên không dầu Philips HD9252",
+      "aliases": ["noi chien", "noi chien khong dau", "air fryer", "philips"]
+    },
+    {
+      "product_id": "SP002",
+      "canonical_name": "Sữa tươi tiệt trùng Vinamilk 100% (Lốc 4 hộp)",
+      "aliases": ["sua", "sua vinamilk", "vinamilk", "sua tuoi", "sua tuoi vinamilk"]
+    },
+    {
+      "product_id": "SP003",
+      "canonical_name": "Rau cải ngọt hữu cơ VietGAP 500g",
+      "aliases": ["rau", "rau cai", "rau cai ngot", "rau huu co", "vietgap"]
+    },
+    {
+      "product_id": "SP004",
+      "canonical_name": "Bình đun siêu tốc Sunhouse 1.8L",
+      "aliases": ["binh dun", "binh sieu toc", "sieu toc", "am sieu toc", "sunhouse"]
+    },
+    {
+      "product_id": "SP005",
+      "canonical_name": "Gạo ST25 5kg",
+      "aliases": ["gao", "gao st25", "gao hat", "gao sach"]
+    },
+    {
+      "product_id": "SP006",
+      "canonical_name": "Dầu ăn Simply 1 lít",
+      "aliases": ["dau an", "dau nau", "dau simply", "dau bep"]
+    },
+    {
+      "product_id": "SP007",
+      "canonical_name": "Mì 3 Miền Gold gói 10 gói",
+      "aliases": ["mi", "mi goi", "mi 3 mien", "mi an lien"]
+    },
+    {
+      "product_id": "SP008",
+      "canonical_name": "Cà phê G7 500g",
+      "aliases": ["cafe", "ca phe", "cà phê", "coffee", "ca-phe"]
+    },
+    {
+      "product_id": "SP009",
+      "canonical_name": "Nước giặt Omo Comfort 1.8kg",
+      "aliases": ["nuoc giat", "bot giat", "giat quần áo", "omo"]
+    },
+    {
+      "product_id": "SP010",
+      "canonical_name": "Dầu gội Sunsilk mềm mượt 650ml",
+      "aliases": ["dau goi", "sunsilk", "sampon", "shampoo"]
+    },
+    {
+      "product_id": "SP011",
+      "canonical_name": "Chảo chống dính Sunhouse 28cm",
+      "aliases": ["chao", "chao chong dinh", "chao ran", "chao 28cm"]
+    },
+    {
+      "product_id": "SP012",
+      "canonical_name": "Bánh mì hoa cúc Kinh Đô 300g",
+      "aliases": ["banh mi hoa cuc", "banh hoa cuc", "kinh do"]
+    },
+    {
+      "product_id": "SP013",
+      "canonical_name": "Trứng gà ta hộp 10 quả",
+      "aliases": ["trung", "trung ga", "trung ga ta", "trung ta"]
+    },
+    {
+      "product_id": "SP014",
+      "canonical_name": "Táo Envy nhập khẩu 1kg",
+      "aliases": ["tao", "tao envy", "tao nhap khau", "tao tuoi"]
+    },
+    {
+      "product_id": "SP015",
+      "canonical_name": "Xà bông tắm Lifebuoy 4 cục",
+      "aliases": ["xa bong", "xa bong tam", "xa phong", "lifebuoy", "nha tam"]
+    },
+    {
+      "product_id": "SP016",
+      "canonical_name": "Giấy vệ sinh cao cấp 10 cuộn",
+      "aliases": ["giay ve sinh", "giay toilet", "giay nha tam", "giay cuon"]
+    }
+  ]
+}

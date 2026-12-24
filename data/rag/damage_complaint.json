@@ -1,0 +1,24 @@
+{
+  "label": "COMPLAINT_DAMAGE",
+  "doc_id": "DOC_DAMAGE_01",
+  "doc_title": "Hàng hư hỏng và thiếu phụ kiện",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Khi nhận hàng bị móp, vỡ, rách hoặc thiếu phụ kiện, vui lòng chụp ảnh sản phẩm, tem mác, bao bì và mã vận đơn, đồng thời cung cấp mã đơn DHxxxx trong vòng 48 giờ. Cửa hàng có thể đổi mới hoặc hoàn tiền 100% sau khi kiểm tra tình trạng thực tế.",
+  "questions": [
+    "Hàng bị móp thùng thì làm sao?",
+    "Sản phẩm bị vỡ hoặc hỏng",
+    "Thiếu phụ kiện trong đơn",
+    "Tôi muốn khiếu nại hàng lỗi",
+    "Giao hàng bị rách bao bì",
+    "Đơn hàng bị móp và thiếu phụ kiện",
+    "Muốn đổi cái mới",
+    "Sản phẩm giao đến bị nứt",
+    "Hàng bị móp hộp",
+    "Thiếu linh kiện trong hộp",
+    "Vỡ bao bì và sản phẩm",
+    "Gửi ảnh hư hỏng để đổi hàng",
+    "Khi nào được thu hồi hàng lỗi?"
+  ]
+}

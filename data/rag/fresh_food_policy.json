@@ -1,0 +1,21 @@
+{
+  "label": "FRESH_FOOD_POLICY",
+  "doc_id": "DOC_FRESH_01",
+  "doc_title": "Chính sách hàng tươi sống",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Đối với thực phẩm tươi sống, rau củ, hải sản và thực phẩm đông lạnh, cửa hàng không đổi trả theo nhu cầu thông thường sau khi giao. Nếu hàng sai, rách bao bì, bốc mùi hoặc mất lạnh, vui lòng báo ngay khi nhận để đồng kiểm và được đổi mới hoặc hoàn tiền.",
+  "questions": [
+    "Hàng tươi sống đổi trả thế nào?",
+    "Rau củ có hoàn tiền không?",
+    "Hải sản giao sai có đổi không?",
+    "Thịt cá bị hỏng khi nhận",
+    "Đồ đông lạnh mất lạnh",
+    "Rau hữu cơ bị héo",
+    "Trái cây bể khi nhận",
+    "Hải sản bốc mùi",
+    "Thịt đông lạnh rã",
+    "Đơn hàng tươi sống hư hỏng"
+  ]
+}

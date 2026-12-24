@@ -1,0 +1,21 @@
+{
+  "label": "RETURN_RESTRICTED",
+  "doc_id": "DOC_RETURN_02",
+  "doc_title": "Danh mục hạn chế đổi trả",
+  "category": "RETURN_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Các mặt hàng thực phẩm tươi sống, rau củ quả hữu cơ, đồ đông lạnh không áp dụng đổi trả theo nhu cầu thông thường. Nếu phát hiện hư hỏng, sai hàng hoặc mất vệ sinh khi nhận hàng, vui lòng báo ngay để được đồng kiểm, đổi mới hoặc hoàn tiền.",
+  "questions": [
+    "Rau củ có đổi trả được không?",
+    "Thực phẩm tươi sống đổi trả thế nào?",
+    "Đồ đông lạnh đổi được không?",
+    "Hàng tươi sống có hoàn tiền không?",
+    "Trường hợp nào không đổi trả theo nhu cầu?",
+    "Trái cây có được đổi không?",
+    "Thịt cá hư khi nhận thì sao?",
+    "Hàng đông lạnh mất lạnh",
+    "Rau bị héo có đổi không?",
+    "Thực phẩm bị bốc mùi"
+  ]
+}

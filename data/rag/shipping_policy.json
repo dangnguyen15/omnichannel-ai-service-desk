@@ -1,0 +1,22 @@
+{
+  "label": "SHIPPING_POLICY",
+  "doc_id": "DOC_SHIP_01",
+  "doc_title": "Chính sách giao hàng",
+  "category": "SHIPPING_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Đơn hàng nội thành được giao trong 1 đến 2 ngày làm việc. Đơn liên tỉnh giao trong 3 đến 5 ngày làm việc qua GHN, GHTK hoặc Viettel Post.",
+  "questions": [
+    "Chính sách giao hàng thế nào?",
+    "Giao hàng mất bao lâu?",
+    "Nội thành giao trong bao lâu?",
+    "Liên tỉnh mất bao nhiêu ngày?",
+    "Thời gian vận chuyển",
+    "Đơn vị vận chuyển nào được dùng?",
+    "Khi nào hàng tới nơi?",
+    "Bao giờ thì giao tới?",
+    "Hàng giao bao lâu nữa?",
+    "Thời gian chờ vận chuyển?",
+    "Giao ở TP.HCM mất mấy ngày?"
+  ]
+}

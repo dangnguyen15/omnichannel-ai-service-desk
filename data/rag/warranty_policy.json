@@ -1,0 +1,21 @@
+{
+  "label": "WARRANTY_POLICY",
+  "doc_id": "DOC_WARRANTY_01",
+  "doc_title": "Chính sách bảo hành",
+  "category": "WARRANTY_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Sản phẩm điện tử và gia dụng có tem bảo hành được áp dụng theo thời hạn ghi trên phiếu bảo hành của nhà sản xuất. Khách hàng cần giữ hóa đơn, tem niêm phong và tình trạng sản phẩm khi yêu cầu bảo hành.",
+  "questions": [
+    "Chính sách bảo hành thế nào?",
+    "Sản phẩm hư thì bảo hành bao lâu?",
+    "Bảo hành máy gia dụng",
+    "Cần những giấy tờ nào để bảo hành?",
+    "Hàng điện tử có bảo hành không?",
+    "Máy hỏng trong thời gian bảo hành",
+    "Cần tem bảo hành không?",
+    "Hóa đơn mua hàng có bắt buộc không?",
+    "Quy định đổi máy bảo hành",
+    "Có bảo hành nồi chiên không?"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "label": "SHIPPING_FEE",
+  "doc_id": "DOC_SHIP_02",
+  "doc_title": "Phí và thời gian giao hàng",
+  "category": "SHIPPING_POLICY",
+  "access_scope": "PUBLIC",
+  "customer_id": null,
+  "answer": "Đơn hàng từ 499.000 đồng được miễn phí vận chuyển nội thành. Đơn dưới 499.000 đồng có phí giao hàng từ 15.000 đến 35.000 đồng tùy quãng đường.",
+  "questions": [
+    "Phí giao hàng là bao nhiêu?",
+    "Shop có miễn phí ship không?",
+    "Miễn phí vận chuyển với đơn nào?",
+    "Phí ship nội thành",
+    "Giao liên tỉnh tính phí thế nào?",
+    "Tôi mua dưới 500 nghìn có phải trả ship không?",
+    "Đơn 499k phí bao nhiêu?",
+    "Cách tính tiền vận chuyển",
+    "Khu vực nội thành có ship miễn phí không?"
+  ]
+}

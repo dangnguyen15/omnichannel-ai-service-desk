@@ -1,0 +1,20 @@
+{
+  "label": "GOLD_PRIVILEGE",
+  "doc_id": "PRIV_NOTE_KH001",
+  "doc_title": "Đặc quyền thành viên Gold",
+  "category": "CUSTOMER_HISTORY_NOTE",
+  "access_scope": "PRIVATE",
+  "customer_id": "KH001",
+  "answer": "Thành viên hạng Gold có lợi ích miễn phí vận chuyển hai chiều khi phát sinh yêu cầu đổi trả hợp lệ và được ưu tiên xử lý phiếu hỗ trợ trong vòng 2 giờ.",
+  "questions": [
+    "Khách Gold có ưu đãi đổi trả gì?",
+    "Thành viên hạng Gold được miễn ship không?",
+    "Quyền lợi khách Gold",
+    "Ưu tiên xử lý phiếu hỗ trợ",
+    "Đặc quyền vận chuyển hai chiều",
+    "Khách hạng vàng được ưu tiên không?",
+    "Gold đổi trả miễn phí ship",
+    "Thành viên Gold có được hỗ trợ nhanh không?",
+    "Quyền lợi khi là khách Gold"
+  ]
+}
