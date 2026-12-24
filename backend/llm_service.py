@@ -71,6 +71,17 @@ _RETURN_TERMS = (
     "yeu cau doi",
     "hoan hang",
     "hoan tien",
+    "hoan tra",
+    "tra lai",
+    "tra lai don",
+    "tra don lai",
+    "gui lai hang",
+    "gui lai san pham",
+    "khong muon san pham",
+    "tra lai san pham",
+    "hoan san pham",
+    "quy trinh tra hang",
+    "hoan lai",
     "doi duoc",
 )
 _RETURN_POLICY_TERMS = (
@@ -78,6 +89,8 @@ _RETURN_POLICY_TERMS = (
     "doi tra hang",
     "dieu kien doi tra",
     "quy dinh doi tra",
+    "hoan tra hang",
+    "tra hang lai",
 )
 _DOCUMENT_POLICY_TERMS = (
     "chinh sach giao hang",
@@ -93,6 +106,12 @@ _DOCUMENT_POLICY_TERMS = (
     "cod",
     "chuyen khoan duoc khong",
     "vi dien tu",
+    "huy don",
+    "huy hang",
+    "khong muon nhan",
+    "bao hanh",
+    "phi giao hang",
+    "mien phi van chuyen",
 )
 _ORDER_ITEMS_TERMS = (
     "dat mua gi",
@@ -114,12 +133,40 @@ _PRODUCT_REVIEW_TERMS = (
     "chat luong",
     "nguoi dung noi gi",
     "khach hang noi gi",
+    "khach hang cmt",
+    "khach hang comment",
+    "khach hang binh luan",
+    "nguoi mua danh gia",
+    "nguoi mua comment",
+    "nguoi mua noi gi",
+    "nguoi ta noi",
+    "ngta noi",
+    "nguoi ta cmt",
+    "ngta cmt",
+    "khach cmt",
+    "khach comment",
+    "binh luan",
+    "cmt gi",
+    "cmt",
+    "comment",
+    "rating",
+    "so sao",
     "review",
     "tot khong",
     "tot k",
     "tot kh",
     "ngon khong",
     "ngon k",
+    "nguoi mua",
+    "nguoi ban",
+    "bao nhieu sao",
+    "may sao",
+    "diem danh gia",
+    "danh gia nao",
+    "binh luan tieu cuc",
+    "nhan xet tieu cuc",
+    "binh luan tich cuc",
+    "nhan xet tich cuc",
 )
 _PRODUCT_PRONOUN_TERMS = (
     "no",
@@ -522,6 +569,17 @@ def _fallback_analysis(message: str) -> dict[str, Any]:
         "yeu cau doi moi",
         "hoan hang",
         "hoan tien",
+        "hoan tra",
+        "tra lai",
+        "tra lai don",
+        "tra don lai",
+        "gui lai hang",
+        "gui lai san pham",
+        "khong muon san pham",
+        "tra lai san pham",
+        "hoan san pham",
+        "quy trinh tra hang",
+        "hoan lai",
     )
     has_damage = any(
         _contains_phrase(normalized, term) for term in damage_terms
@@ -740,9 +798,15 @@ cách dùng hoặc bảo quản sản phẩm là PRODUCT_INFO. Với đánh giá
 lượng, cần cả SQL và RAG: need_sql=true, need_rag=true để lấy thông tin sản
 phẩm, điểm trung bình, số lượt và bình luận thực tế cùng các chunk mô tả.
 "Khách đánh giá gì về sản phẩm sữa Vinamilk" là PRODUCT_INFO. Với đại từ
+"ngta cmt", "mọi người cmt", "khách comment", "người dùng đánh giá"
+là các cách hỏi nhận xét sản phẩm, không được phân loại ngoài phạm vi. Với đại từ
 "nó", "sản phẩm này", "món đó" mà không có tên cụ thể trong câu, đặt
 uses_pronoun_ref=true để kế thừa sản phẩm gần nhất trong cùng hội thoại.
 4. Hỏi hình thức thanh toán, COD, giao hàng hoặc chính sách/quy trình đổi trả
+Nếu khách hỏi mua đồ cho mục đích cụ thể như nhà tắm, nấu canh, giặt đồ,
+lau nhà hoặc pha cà phê, dùng intent PRODUCT_INFO và need_sql=true,
+need_rag=true; trích `product_name` nếu câu chỉ rõ một tên cụ thể, ngược lại để
+null và không tự chọn mã sản phẩm.
 là RETURN_POLICY và route_hint=RAG; need_rag=true. Nếu có mã đơn hoặc cần
 kiểm tra dữ liệu đơn thì bật thêm need_sql=true và route_hint=HYBRID.
 5. Hỏi đơn của khách, trạng thái hoặc vị trí giao hàng dùng ORDER_STATUS,
@@ -1043,6 +1107,53 @@ def _contextual_response_is_safe(
         return False
 
     normalized_response = _normalize_text(response)
+    if structured_context.get("asks_product_reviews"):
+        comment_entries = [
+            comment
+            for product in structured_context.get("product_comments", [])
+            if isinstance(product, dict)
+            for comment in product.get("comments", [])
+            if isinstance(comment, dict)
+        ]
+        if comment_entries:
+            says_no_comments = any(
+                phrase in normalized_response
+                for phrase in (
+                    "chua co thong tin ve binh luan",
+                    "khong co binh luan",
+                    "khong co nhan xet",
+                    "chua co nhan xet",
+                )
+            )
+            if says_no_comments:
+                return False
+
+    rag_chunks = structured_context.get("rag_chunks", [])
+    if rag_chunks:
+        normalized_question = _normalize_text(user_message)
+        asks_policy = any(
+            phrase in normalized_question
+            for phrase in (
+                "doi tra",
+                "hoan hang",
+                "hoan tien",
+                "hoan tra",
+                "tra lai",
+                "chinh sach",
+            )
+        )
+        says_no_policy = any(
+            phrase in normalized_response
+            for phrase in (
+                "chua co thong tin ve chinh sach",
+                "khong co thong tin ve chinh sach",
+                "chua co thong tin ve doi tra",
+                "khong co thong tin ve doi tra",
+            )
+        )
+        if asks_policy and says_no_policy:
+            return False
+
     if structured_context.get("out_of_scope") and not any(
         phrase in normalized_response
         for phrase in ("chi ho tro", "khong ho tro", "ngoai pham vi")
@@ -1144,6 +1255,9 @@ Với query_kind=order_items hoặc asked_order_items=true, liệt kê từng m�
 và số lượng từ order_items, cùng mã đơn/trạng thái khi có; không suy sản phẩm
 từ tổng tiền. Nếu asks_item_quantity=true, nêu tổng số lượng cho mỗi đơn theo
 order_item_totals. Chỉ sử dụng đơn của customer_id đã xác thực.
+Khi active_product_id và active_product_name có trong context, câu hỏi không
+có tên sản phẩm cụ thể được hiểu là đang hỏi về sản phẩm đang mở; không lấy
+giá, tồn kho, mô tả hoặc bình luận của sản phẩm khác.
 Với câu hỏi đánh giá/nhận xét, ưu tiên điểm trung bình, số lượt đánh giá và
 nội dung bình luận thực tế trong product_comments; sau đó nêu thông tin cốt
 lõi như tên, giá, tồn kho, đơn vị nếu có. Không tự tạo đánh giá. Với câu hỏi

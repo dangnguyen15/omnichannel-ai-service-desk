@@ -50,6 +50,7 @@ class ChatRequest(BaseModel):
     channel: str = Field(default="web", min_length=1, max_length=32)
     message: str = Field(min_length=1, max_length=4000)
     session_id: str = Field(default_factory=lambda: f"sess_{uuid4().hex}")
+    active_product_id: Optional[str] = Field(default=None, max_length=32)
 
 
 class ChatResponse(BaseModel):
@@ -95,6 +96,7 @@ class SellerProductCreateRequest(BaseModel):
     price: float = Field(ge=0, allow_inf_nan=False)
     stock: int = Field(ge=0)
     description: Optional[str] = Field(default=None, max_length=2000)
+    image_url: Optional[str] = Field(default=None, max_length=2000)
     is_returnable: bool = True
     return_window_days: int = Field(default=7, ge=0)
 
@@ -106,6 +108,7 @@ class SellerProductUpdateRequest(BaseModel):
     price: Optional[float] = Field(default=None, ge=0, allow_inf_nan=False)
     stock: Optional[int] = Field(default=None, ge=0)
     description: Optional[str] = Field(default=None, max_length=2000)
+    image_url: Optional[str] = Field(default=None, max_length=2000)
     is_returnable: Optional[bool] = None
     return_window_days: Optional[int] = Field(default=None, ge=0)
 
@@ -270,6 +273,7 @@ def chat(request: ChatRequest) -> dict[str, Any]:
             request.customer_id,
             request.message,
             channel=request.channel,
+            active_product_id=request.active_product_id,
         )
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
@@ -363,6 +367,7 @@ def create_seller_product(
             price=request.price,
             stock=request.stock,
             description=request.description,
+            image_url=request.image_url,
             is_returnable=request.is_returnable,
             return_window_days=request.return_window_days,
         )

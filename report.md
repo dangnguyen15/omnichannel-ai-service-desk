@@ -61,7 +61,7 @@ Schema hiện có **12 bảng**. Tên thực tế của bảng phiếu hỗ tr�
 |---|---|---|
 | `customers` | `customer_id TEXT PK`; `full_name TEXT NOT NULL`; `email TEXT UNIQUE NOT NULL`; `phone TEXT UNIQUE NOT NULL`; `membership_tier TEXT NOT NULL DEFAULT 'Standard'`; `created_at TEXT NOT NULL` | Hồ sơ và hạng thành viên người mua. |
 | `customer_addresses` | `address_id INTEGER PK AUTOINCREMENT`; `customer_id TEXT NOT NULL FK → customers.customer_id ON DELETE CASCADE`; `label TEXT NOT NULL`; `recipient_name TEXT NOT NULL`; `recipient_phone TEXT NOT NULL`; `full_address TEXT NOT NULL`; `is_default INTEGER NOT NULL DEFAULT 0` | Địa chỉ giao hàng và người nhận. |
-| `products` | `product_id TEXT PK`; `sku TEXT UNIQUE NOT NULL`; `name TEXT NOT NULL`; `category TEXT NOT NULL`; `price REAL NOT NULL CHECK(price >= 0)`; `stock INTEGER NOT NULL CHECK(stock >= 0)`; `unit TEXT NOT NULL`; `is_returnable INTEGER NOT NULL DEFAULT 1`; `return_window_days INTEGER NOT NULL DEFAULT 7`; `description TEXT`; `updated_at TEXT NOT NULL` | Danh mục sản phẩm, tồn kho, giá và mô tả dùng ở storefront/RAG. |
+| `products` | `product_id TEXT PK`; `sku TEXT UNIQUE NOT NULL`; `name TEXT NOT NULL`; `category TEXT NOT NULL`; `price REAL NOT NULL CHECK(price >= 0)`; `stock INTEGER NOT NULL CHECK(stock >= 0)`; `unit TEXT NOT NULL`; `is_returnable INTEGER NOT NULL DEFAULT 1`; `return_window_days INTEGER NOT NULL DEFAULT 7`; `description TEXT`; `image_url TEXT`; `updated_at TEXT NOT NULL` | Danh mục sản phẩm, tồn kho, giá, mô tả và ảnh dùng ở storefront/RAG. |
 | `orders` | `order_id INTEGER PK AUTOINCREMENT`; `order_code TEXT UNIQUE NOT NULL`; `customer_id TEXT NOT NULL FK → customers.customer_id`; `shipping_address_id INTEGER NOT NULL FK → customer_addresses.address_id`; `status TEXT NOT NULL`; `subtotal REAL NOT NULL CHECK(subtotal >= 0)`; `shipping_fee REAL NOT NULL DEFAULT 0 CHECK(shipping_fee >= 0)`; `total_amount REAL NOT NULL CHECK(total_amount >= 0)`; `created_at TEXT NOT NULL`; `delivered_at TEXT` | Đơn hàng, trạng thái, địa chỉ nhận và tổng tiền. |
 | `order_items` | `item_id INTEGER PK AUTOINCREMENT`; `order_id INTEGER NOT NULL FK → orders.order_id ON DELETE CASCADE`; `product_id TEXT NOT NULL FK → products.product_id`; `quantity INTEGER NOT NULL CHECK(quantity > 0)`; `unit_price REAL NOT NULL CHECK(unit_price >= 0)` | Các dòng sản phẩm được đặt trong mỗi đơn. |
 | `payments` | `payment_id INTEGER PK AUTOINCREMENT`; `order_id INTEGER UNIQUE NOT NULL FK → orders.order_id ON DELETE CASCADE`; `method TEXT NOT NULL`; `status TEXT NOT NULL`; `transaction_ref TEXT`; `paid_at TEXT` | Phương thức và trạng thái thanh toán; tối đa một bản ghi thanh toán cho mỗi đơn. |
@@ -108,11 +108,11 @@ erDiagram
 
 ### 2.4 Dữ liệu seed và khôi phục
 
-Khi khởi tạo/reset theo seed hiện tại, dữ liệu nghiệp vụ gồm 5 khách hàng (`KH001`–`KH005`), 4 sản phẩm (`SP001`–`SP004`), 7 đơn (`DH0001`–`DH0007`), 8 dòng mặt hàng, 7 thanh toán, 7 vận đơn, một phiếu mẫu `TK001`, 5 nhận xét, 6 chunk chính sách/ghi chú và 13 chunk sản phẩm. Mỗi khách có ít nhất một đơn và một nhận xét. Các số này mô tả bộ seed; đơn, nhận xét và log có thể thay đổi khi chạy thử hoặc thao tác trên ứng dụng.
+Khi khởi tạo/reset theo seed hiện tại, dữ liệu nghiệp vụ gồm 5 khách hàng (`KH001`–`KH005`), 16 sản phẩm (`SP001`–`SP016`), 7 đơn (`DH0001`–`DH0007`), 8 dòng mặt hàng, 7 thanh toán, 7 vận đơn, một phiếu mẫu `TK001`, 96 nhận xét (đúng 6 nhận xét cho mỗi sản phẩm), 12 chunk chính sách/ghi chú, nhãn RAG động `PRODUCT_REVIEW` và 128 chunk sản phẩm được đồng bộ riêng cho mô tả/từng bình luận. Mỗi sản phẩm có cả nhận xét tích cực và ít nhất một nhận xét rating 2 sao; đơn, log và bình luận mới vẫn có thể thay đổi khi chạy thử hoặc thao tác trên ứng dụng.
 
 `DH0001`–`DH0004` là bộ đơn gốc; `DH0005`–`DH0007` bổ sung lịch sử mua cho `KH003`–`KH005`. `DH0002` được seed là giao thành công 5 ngày trước và `DH0003` là 12 ngày trước, tính động từ `datetime.now()` lúc reset. Các địa chỉ có 6 dòng vì `KH001` có hai địa chỉ, các khách còn lại mỗi người có một địa chỉ. Log hội thoại thực tế được lưu trong `chat_logs`, không phải một bảng audit riêng.
 
-Danh mục seed gồm `SP001` nồi chiên không dầu Philips, `SP002` sữa tươi Vinamilk, `SP003` rau cải ngọt hữu cơ VietGAP và `SP004` bình đun siêu tốc Sunhouse. Hạng thành viên của khách mô phỏng lần lượt là `KH001` Gold, `KH002` Standard, `KH003` Silver, `KH004` Standard và `KH005` Gold. Mỗi sản phẩm có mô tả chi tiết; đánh giá seed gồm 5 nhận xét phân bố trên 4 sản phẩm.
+Danh mục seed gồm nồi chiên không dầu, sữa Vinamilk, rau hữu cơ, bình đun siêu tốc, gạo ST25, dầu ăn, mì ăn liền, cà phê, nước giặt, dầu gội, chảo chống dính, bánh kẹo, trứng gà, táo nhập khẩu, xà bông tắm và giấy vệ sinh. Hạng thành viên của khách mô phỏng lần lượt là `KH001` Gold, `KH002` Standard, `KH003` Silver, `KH004` Standard và `KH005` Gold. Mỗi sản phẩm có mô tả chi tiết và ít nhất một nhận xét seed.
 
 `SELLER01` chỉ được khai báo một lần trong backend, không phải tài khoản người mua được seed vào SQLite. `POST /api/reset-db` gọi quy trình reset/re-seed, khôi phục sản phẩm, khách hàng, đơn, nhận xét, phiếu mẫu và tái tạo embedding/chunk. DB mới được tạo không có log chat; các request đang chạy sau đó có thể tạo log mới.
 
@@ -155,10 +155,53 @@ Với lỗi 401/403/408/425/429, lỗi mạng/timeout hoặc 5xx, lượt thử 
 ### Chunking và embedding
 
 - Tài liệu chính sách lưu trong `knowledge_chunks`; mô tả và nhận xét lưu riêng trong `product_chunks`.
+- Bộ chính sách seed hiện bao gồm đổi trả và hạn chế danh mục, hoàn tiền, hàng hư hỏng/móp/vỡ, hủy đơn, giao hàng/phí ship, thanh toán, bảo hành và hàng tươi sống.
 - Chunk sản phẩm có metadata `product_id`, `product_name`, `source_type`, `chunk_index`; nội dung mô tả kết hợp tên, danh mục, giá, tồn kho, đơn vị và mô tả chi tiết. Chunk nhận xét tổng hợp số lượt/điểm trung bình và văn bản nhận xét/rating. Thêm/sửa sản phẩm hoặc thêm nhận xét sẽ đồng bộ lại chunk và embedding.
 - `chunk_product_text()` mặc định chia đoạn tối đa khoảng 600 ký tự với overlap 100 ký tự.
 - Embedding được lưu JSON trong DB. Khi model embedding có sẵn tại local và cấu hình cho phép, RAG có thể dùng SentenceTransformer; `hybrid_fallback` dùng vector NumPy ổn định, với các trục khái niệm và đặc trưng token/bigram băm.
 - `cosine_similarity()` tính độ tương đồng bằng NumPy. RAG chính sách mặc định lấy top 3 với ngưỡng `0.55`, chỉ từ chunk public hoặc private của đúng khách. Truy xuất sản phẩm mặc định top 8, ngưỡng `0.02`, giới hạn trong product ID đã được tìm bằng SQL.
+- Embedding cục bộ mở rộng trục khái niệm cho đổi trả/hoàn tiền, hủy đơn, giao hàng, thanh toán, hư hỏng, bảo hành và hàng tươi sống. Các cụm paraphrase như “trả đơn lại”, “gửi lại sản phẩm”, “hoàn lại đơn” được đưa vào cùng trục semantic thay vì giữ một câu mẫu cố định. Mapping theo `doc_id` chỉ là fallback điều phối cho policy rõ ràng; câu lạ/đa nghĩa vẫn được Gemini phân tích trước.
+
+### Kho câu hỏi RAG dạng JSON
+
+Mỗi nhãn câu trả lời có một file riêng trong `data/rag/*.json`. Ví dụ `data/rag/return_policy.json`, `refund_policy.json`, `shipping_policy.json`, `payment_policy.json`, `cancel_order.json`, `warranty_policy.json`, `damage_complaint.json` và `gold_privilege.json`.
+
+Mỗi file gồm `label`, `doc_id`, `doc_title`, `category`, `access_scope`, `customer_id`, `answer` và `questions`. `answer` là câu trả lời chính sách/cơ sở dữ liệu; `questions` là nhiều cách diễn đạt tự nhiên dùng làm câu neo semantic.
+
+Viết tắt và tên thay thế của sản phẩm nằm trong `data/rag/product_aliases.json`, không khai báo trong dictionary Python. File chứa `product_id`, `canonical_name` và `aliases`; ví dụ `cafe`, `coffee`, `ca phe` ánh xạ sang `SP008`, còn `vinamilk` ánh xạ sang `SP002`.
+
+Luồng hoạt động:
+
+1. `load_rag_documents()` đọc tất cả file JSON khi engine khởi động.
+2. `python backend/init_db.py` nạp `doc_id`, tiêu đề, category, quyền truy cập và `answer` vào `knowledge_chunks`.
+3. Embedding được sinh cho nội dung chunk và lưu trong `embedding_json`.
+4. Khi nhận câu hỏi, engine nhúng câu hỏi và từng câu mẫu trong JSON bằng cùng cơ chế NumPy hoặc SentenceTransformer.
+5. Engine tính cosine giữa câu hỏi và chunk, đồng thời tính cosine cao nhất với các câu mẫu của từng nhãn.
+6. Nếu câu mẫu khớp semantic, nhãn/chunk tương ứng được ưu tiên bằng điểm xếp hạng; không gắn câu hỏi tới `doc_id` bằng danh sách từ khóa cứng.
+7. Truy xuất vẫn lọc theo `PUBLIC` hoặc `PRIVATE` đúng `customer_id`; chunk private của khách khác không được trả ra.
+8. Chỉ chunk đạt ngưỡng mới được đưa vào LLM tổng hợp. Nếu không có chunk, trả bản nháp an toàn thay vì bịa chính sách.
+
+Để thêm chính sách mới, tạo một file JSON mới trong `data/rag/`, cung cấp nhiều câu hỏi tự nhiên khác nhau và câu trả lời, sau đó chạy `python backend/init_db.py`. Không cần thêm một hàm `if/else` cho từng cụm câu hỏi.
+
+### Ngữ cảnh theo sản phẩm đang xem
+
+Giao diện có view sản phẩm riêng qua hash `#product/<product_id>`, không chỉ là dialog nhỏ. Nút “Cửa hàng” quay lại gian hàng; nút chat CSKH vẫn cố định ở mọi view.
+
+Chỉ khi đang mở view sản phẩm, giao diện gửi `active_product_id` cùng request chat. Router trả `active_product_id` và `active_product_name` trong pipeline trace, đồng thời buộc truy xuất mô tả/bình luận thuộc đúng sản phẩm đó. Khi rời view hoặc bấm nút `×` trên nhãn chat, ngữ cảnh active được xóa.
+
+Ngữ cảnh active giúp câu hỏi có đại từ như “nó”, “sản phẩm này” không cần người dùng lặp lại tên. SQL vẫn là nguồn giá/tồn kho/chân lý, RAG chỉ truy xuất chunk mô tả và review trong phạm vi `product_id` đã chọn.
+
+### RAG đánh giá sản phẩm
+
+Ngoài các nhãn chính sách JSON, hệ thống có nhãn `PRODUCT_REVIEW` để nhận diện câu hỏi về bình luận, rating và nhận xét khách hàng. Khi câu có `đánh giá`, `nhận xét`, `cmt`, `comment`, `rating` hoặc `người mua nói gì`, router ưu tiên nhánh `PRODUCT_INFO`.
+
+Luồng:
+
+1. Resolver sản phẩm ánh xạ alias như `cafe`, `coffee`, `cà phê`, `vinamilk`, `gạo ST25` sang sản phẩm trong SQLite.
+2. SQL lấy tên, giá, tồn kho, điểm trung bình, số lượt đánh giá và nội dung `product_comments`.
+3. `sync_product_chunks()` tạo chuỗi tổng hợp và một chunk riêng cho từng bình luận.
+4. `retrieve_product_chunks()` xếp hạng chunk review theo cosine.
+5. Gemini/nhánh fallback chỉ diễn đạt dữ liệu bình luận thực tế và không tự suy ra mức hài lòng.
 
 ## 4. Phân tích Step 0 đến Step 5
 

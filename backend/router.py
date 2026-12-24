@@ -42,6 +42,9 @@ _ISSUE_RETURN_TERMS = (
     "doi cai moi",
     "hoan tien",
     "hoan hang",
+    "hoan tra",
+    "tra lai",
+    "hoan lai",
     "hoan lai tien",
     "doi duoc",
     "yeu cau doi",
@@ -53,11 +56,33 @@ _RETURN_REQUEST_TERMS = (
     "doi cai moi",
     "hoan tien",
     "hoan hang",
+    "hoan tra",
+    "tra lai",
+    "tra lai don",
+    "tra don lai",
+    "gui lai hang",
+    "gui lai san pham",
+    "khong muon san pham",
+    "tra lai san pham",
+    "hoan san pham",
+    "quy trinh tra hang",
+    "hoan lai",
     "hoan lai tien",
     "tra hang",
     "doi duoc",
     "yeu cau doi",
     "yeu cau doi moi",
+)
+_ORDER_POLICY_TERMS = (
+    "huy don",
+    "huy hang",
+    "khong muon nhan",
+    "huy giao",
+)
+_WARRANTY_POLICY_TERMS = (
+    "bao hanh",
+    "thoi gian bao hanh",
+    "chinh sach bao hanh",
 )
 _ORDER_STATUS_TERMS = (
     "con don kia",
@@ -102,6 +127,8 @@ _DELIVERY_POLICY_TERMS = (
     "chinh sach van chuyen",
     "thoi gian giao hang",
     "phi giao hang",
+    "phi ship",
+    "mien phi van chuyen",
     "don vi van chuyen",
     "giao hang mat bao lau",
 )
@@ -207,17 +234,47 @@ _PRODUCT_DETAIL_TERMS = (
     "tot kh",
     "ngon khong",
     "ngon k",
+    "cmt",
+    "comment",
+    "ngta",
+    "nguoi ta",
+    "nguoi dung",
+    "khach",
+    "rating",
+    "so sao",
 )
 _PRODUCT_REVIEW_TERMS = (
     "danh gia",
     "nhan xet",
     "chat luong",
+    "nguoi ta noi",
+    "ngta noi",
+    "nguoi ta cmt",
+    "ngta cmt",
+    "khach cmt",
+    "khach comment",
+    "binh luan",
+    "cmt gi",
+    "cmt",
+    "comment",
+    "rating",
+    "so sao",
     "review",
     "tot khong",
     "tot k",
     "tot kh",
     "ngon khong",
     "ngon k",
+    "nguoi mua",
+    "nguoi ban",
+    "bao nhieu sao",
+    "may sao",
+    "diem danh gia",
+    "danh gia nao",
+    "binh luan tieu cuc",
+    "nhan xet tieu cuc",
+    "binh luan tich cuc",
+    "nhan xet tich cuc",
 )
 _PRODUCT_PRONOUN_TERMS = (
     "no",
@@ -289,6 +346,14 @@ def _is_delivery_policy_query(message: str) -> bool:
     normalized = _normalize_text(message)
     return any(
         _contains_term(normalized, term) for term in _DELIVERY_POLICY_TERMS
+    )
+
+
+def _is_order_or_warranty_policy_query(message: str) -> bool:
+    normalized = _normalize_text(message)
+    return any(
+        _contains_term(normalized, term)
+        for term in _ORDER_POLICY_TERMS + _WARRANTY_POLICY_TERMS
     )
 
 
@@ -415,6 +480,53 @@ def _is_product_catalog_query(message: str) -> bool:
             "danh muc san pham",
         )
     )
+
+
+def _purpose_recommendations(message: str) -> list[str]:
+    normalized = _normalize_text(message)
+    if any(
+        _contains_term(normalized, term)
+        for term in (
+            "nha tam",
+            "nha ve sinh",
+            "tam rua",
+            "ve sinh ca nhan",
+            "dung cho nha tam",
+        )
+    ):
+        return ["SP015", "SP010", "SP016"]
+    if any(
+        _contains_term(normalized, term)
+        for term in (
+            "nau canh",
+            "mon canh",
+            "canh rau",
+            "nau sup",
+            "lam canh",
+        )
+    ):
+        return ["SP003", "SP013", "SP006"]
+    if any(
+        _contains_term(normalized, term)
+        for term in (
+            "lau nha",
+            "ve sinh nha cua",
+            "giat quan ao",
+            "giat do",
+            "lau san",
+        )
+    ):
+        return ["SP009"]
+    if any(
+        _contains_term(normalized, term)
+        for term in (
+            "pha ca phe",
+            "uong ca phe",
+            "ca phe",
+        )
+    ):
+        return ["SP008"]
+    return []
 
 
 def _is_order_items_query(message: str) -> bool:
@@ -701,6 +813,36 @@ def _search_product_matches(
             return products, [extracted_product_name]
 
     normalized_message = _normalize_text(message)
+    alias_terms: list[str] = []
+    alias_matches: list[dict[str, Any]] = []
+    for alias_entry in rag_engine.load_product_aliases():
+        alias_values = [
+            alias_entry["canonical_name"],
+            *alias_entry["aliases"],
+        ]
+        if any(
+            _contains_term(normalized_message, _normalize_text(alias))
+            for alias in alias_values
+        ):
+            alias_terms.extend(alias_values)
+            matched_product = database.get_store_product(
+                alias_entry["product_id"]
+            )
+            if (
+                matched_product is not None
+                and matched_product["product_id"]
+                not in {match["product_id"] for match in alias_matches}
+            ):
+                alias_matches.append(matched_product)
+    for replacement in alias_terms:
+        for product in database.search_products(keyword=replacement, limit=5):
+            if product["product_id"] not in {
+                match["product_id"] for match in alias_matches
+            }:
+                alias_matches.append(product)
+    if alias_matches:
+        return alias_matches[:3], list(dict.fromkeys(alias_terms))
+
     distinctive_matches = []
     for product in database.get_all_products():
         name_tokens = set(
@@ -762,10 +904,46 @@ def _search_product_matches(
     return products, terms
 
 
+def _reviewed_products(
+    message: str,
+) -> list[dict[str, Any]]:
+    ranked: list[dict[str, Any]] = []
+    for product in database.get_all_products():
+        details = database.get_store_product(product["product_id"])
+        if not details or not details.get("comment_count"):
+            continue
+        product = dict(product)
+        product["comment_count"] = details["comment_count"]
+        product["average_rating"] = details["average_rating"]
+        ranked.append(product)
+
+    normalized = _normalize_text(message)
+    lowest = any(
+        _contains_term(normalized, term)
+        for term in (
+            "tieu cuc",
+            "thap nhat",
+            "kem nhat",
+            "rating thap",
+            "danh gia kem",
+        )
+    )
+    ranked.sort(
+        key=lambda item: (
+            float(item["average_rating"] or 0.0)
+            if lowest
+            else -float(item["average_rating"] or 0.0),
+            item["product_id"],
+        )
+    )
+    return ranked[:3]
+
+
 def _is_product_detail_query(message: str) -> bool:
     normalized = _normalize_text(message)
-    return any(
-        _contains_term(normalized, term) for term in _PRODUCT_DETAIL_TERMS
+    return (
+        any(_contains_term(normalized, term) for term in _PRODUCT_DETAIL_TERMS)
+        or _is_product_review_query(message)
     )
 
 
@@ -774,6 +952,7 @@ def process_chat_message(
     customer_id: str,
     message: str,
     channel: str = "web",
+    active_product_id: str | None = None,
 ) -> dict[str, Any]:
     started_at = time.perf_counter()
     message = message.strip()
@@ -782,6 +961,9 @@ def process_chat_message(
     customer = database.verify_customer(customer_id)
     if customer is None:
         raise ValueError("The authenticated customer does not exist.")
+    active_product = None
+    if active_product_id:
+        active_product = database.get_store_product(active_product_id)
 
     steps: list[dict[str, Any]] = [
         {
@@ -790,6 +972,12 @@ def process_chat_message(
             "status": "complete",
             "session_id": session_id,
             "channel": channel,
+            "active_product_id": (
+                active_product["product_id"] if active_product else None
+            ),
+            "active_product_name": (
+                active_product["name"] if active_product else None
+            ),
         }
     ]
     sql_queries: list[dict[str, Any]] = []
@@ -830,7 +1018,21 @@ def process_chat_message(
     issue_return_signal = _has_issue_or_return_signal(message)
     delivery_policy_query = _is_delivery_policy_query(message)
     payment_policy_query = _is_payment_policy_query(message)
-    document_policy_query = delivery_policy_query or payment_policy_query
+    order_warranty_policy_query = _is_order_or_warranty_policy_query(message)
+    rag_document_matches = rag_engine.match_rag_documents(message, customer_id)
+    gold_privilege_match = (
+        rag_document_matches
+        and rag_document_matches[0]["category"] == "CUSTOMER_HISTORY_NOTE"
+    )
+    product_review_match = _is_product_review_query(message)
+    if product_review_match:
+        gold_privilege_match = False
+    document_policy_query = (
+        delivery_policy_query
+        or payment_policy_query
+        or order_warranty_policy_query
+        or bool(gold_privilege_match)
+    )
     order_status_query = (
         order_code_from_message is None
         and (_is_order_status_query(message) or order_items_query)
@@ -838,6 +1040,7 @@ def process_chat_message(
         and not document_policy_query
     )
     return_policy_query = _is_return_policy_query(message)
+    purpose_recommendation_ids = _purpose_recommendations(message)
     outside_scope = (
         rag_engine.is_out_of_scope(message)
         and not order_status_query
@@ -846,12 +1049,19 @@ def process_chat_message(
         and not document_policy_query
         and not product_catalog_query
         and not order_items_query
+        and not purpose_recommendation_ids
         and order_code_from_message is None
         and ticket_match is None
     )
-    if outside_scope:
+    if gold_privilege_match:
+        preliminary = {"intent": "RETURN_POLICY", "confidence": 0.94, "scores": {}}
+    elif product_review_match:
+        preliminary = {"intent": "PRODUCT_INFO", "confidence": 0.96, "scores": {}}
+    elif outside_scope:
         preliminary = {"intent": "OUT_OF_SCOPE", "confidence": 1.0, "scores": {}}
     elif product_catalog_query:
+        preliminary = {"intent": "PRODUCT_INFO", "confidence": 1.0, "scores": {}}
+    elif purpose_recommendation_ids:
         preliminary = {"intent": "PRODUCT_INFO", "confidence": 1.0, "scores": {}}
     elif order_items_query:
         preliminary = {"intent": "ORDER_STATUS", "confidence": 1.0, "scores": {}}
@@ -864,9 +1074,15 @@ def process_chat_message(
     else:
         preliminary = rag_engine.classify_intent(message)
     extracted_entities: dict[str, Any] = {}
+    if active_product is not None:
+        extracted_entities["product_name"] = active_product["name"]
     routing_stage = "STAGE_1_RULE_EMBED"
     analysis_route_hint: str | None = None
-    if outside_scope:
+    if product_review_match:
+        intent = "PRODUCT_INFO"
+    elif gold_privilege_match:
+        intent = "RETURN_POLICY"
+    elif outside_scope:
         intent = "OUT_OF_SCOPE"
     elif product_catalog_query:
         intent = "PRODUCT_INFO"
@@ -953,6 +1169,8 @@ def process_chat_message(
                 extracted_entities = {}
             else:
                 intent = analysis["intent"]
+                if product_review_match:
+                    intent = "PRODUCT_INFO"
                 if _has_complaint_signal(message):
                     intent = "COMPLAINT"
                 elif _has_return_request_signal(message):
@@ -1282,9 +1500,29 @@ def process_chat_message(
             if not products:
                 manual_data_missing_reason = "product_catalog_is_empty"
         else:
-            products, search_terms = _search_product_matches(
-                message, extracted_entities.get("product_name")
-            )
+            purpose_product_ids = _purpose_recommendations(message)
+            if active_product is not None:
+                products = [active_product]
+                search_terms = [active_product["name"]]
+            elif purpose_product_ids:
+                products = [
+                    product
+                    for product in database.get_all_products()
+                    if product["product_id"] in purpose_product_ids
+                ]
+                products.sort(
+                    key=lambda product: purpose_product_ids.index(
+                        product["product_id"]
+                    )
+                )
+                search_terms = purpose_product_ids
+            else:
+                products, search_terms = _search_product_matches(
+                    message, extracted_entities.get("product_name")
+                )
+            if product_review_query and not products:
+                products = _reviewed_products(message)
+                search_terms = ["reviewed_products"]
             sql_queries.append(
                 {
                     "operation": "search_products",
@@ -1298,7 +1536,9 @@ def process_chat_message(
             )
             sql_context = {"products": products}
             product_detail_query = (
-                _is_product_detail_query(message) or product_pronoun_reference
+                active_product is not None
+                or _is_product_detail_query(message)
+                or product_pronoun_reference
             )
             if product_detail_query and products:
                 for product in products:
@@ -1324,6 +1564,7 @@ def process_chat_message(
                             ),
                             "comments": [
                                 {
+                                    "customer_name": comment.get("full_name"),
                                     "rating": comment["rating"],
                                     "comment_text": comment["comment_text"],
                                 }
@@ -1545,6 +1786,8 @@ def process_chat_message(
         else []
     )
     structured_context = {
+        "active_product_id": active_product["product_id"] if active_product else None,
+        "active_product_name": active_product["name"] if active_product else None,
         "query_kind": (
             "product_details"
             if product_detail_query

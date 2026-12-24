@@ -39,6 +39,7 @@ CREATE TABLE products (
     is_returnable INTEGER NOT NULL DEFAULT 1,
     return_window_days INTEGER NOT NULL DEFAULT 7,
     description TEXT,
+    image_url TEXT,
     updated_at TEXT NOT NULL
 );
 
@@ -213,6 +214,60 @@ PUBLIC_CHUNKS = (
         "(COD), chuyển khoản ngân hàng, ví điện tử (MoMo/ZaloPay) và thẻ thanh "
         "toán trực tiếp một lần.",
     ),
+    (
+        "DOC_REFUND_01",
+        "Chính sách hoàn tiền",
+        "RETURN_POLICY",
+        "Chính sách hoàn tiền: Hoàn tiền theo hình thức thanh toán ban đầu sau khi "
+        "đơn vị kiểm tra và xác nhận đủ điều kiện đổi trả. Với COD, khách hàng được "
+        "hoàn tiền qua chuyển khoản ngân hàng; ví điện tử hoặc thẻ được hoàn về ví "
+        "hoặc tài khoản thanh toán ban đầu. Thời gian xử lý hoàn tiền thông thường "
+        "từ 3 đến 7 ngày làm việc sau khi hàng được nhận lại.",
+    ),
+    (
+        "DOC_DAMAGE_01",
+        "Đổi trả hàng hư hỏng",
+        "RETURN_POLICY",
+        "Khiếu nại hàng hư hỏng, móp, vỡ, rách hoặc thiếu phụ kiện: Khách hàng "
+        "chụp ảnh sản phẩm, tem mác, bao bì và mã vận đơn, đồng thời gửi mã đơn "
+        "DHxxxx trong vòng 48 giờ kể từ khi nhận hàng. Cửa hàng kiểm tra và có thể "
+        "đổi mới hoặc hoàn tiền 100% theo tình trạng thực tế. Không bắt buộc giữ "
+        "phụ kiện nếu hộp hàng bị hư hỏng do vận chuyển.",
+    ),
+    (
+        "DOC_CANCEL_01",
+        "Chính sách hủy đơn",
+        "ORDER_POLICY",
+        "Đơn có thể hủy miễn phí khi chưa được xác nhận hàng hoặc chưa bàn giao cho "
+        "đơn vị vận chuyển. Sau khi đơn chuyển sang trạng thái 'Đang giao hàng', "
+        "khách hàng cần từ chối nhận hoặc liên hệ hỗ trợ để tạo yêu cầu thu hồi.",
+        ),
+    (
+        "DOC_SHIP_02",
+        "Phí và thời gian giao hàng",
+        "SHIPPING_POLICY",
+        "Chính sách phí giao hàng: Đơn hàng từ 499.000 đồng được miễn phí vận chuyển "
+        "nội thành. Đơn dưới 499.000 đồng áp dụng phí giao từ 15.000 đến 35.000 đồng "
+        "tuỳ quãng đường. Nội thành giao trong 1-2 ngày làm việc; liên tỉnh 3-5 ngày "
+        "làm việc.",
+    ),
+    (
+        "DOC_WARRANTY_01",
+        "Chính sách bảo hành",
+        "WARRANTY_POLICY",
+        "Chính sách bảo hành: Sản phẩm điện tử và gia dụng có tem bảo hành được áp "
+        "dụng theo đúng thời hạn nhà sản xuất ghi trên phiếu bảo hành. Khách hàng cần "
+        "giữ hóa đơn, tem niêm phong và tình trạng sản phẩm khi yêu cầu bảo hành.",
+    ),
+    (
+        "DOC_FRESH_01",
+        "Chính sách hàng tươi sống",
+        "RETURN_POLICY",
+        "Đối với thực phẩm tươi sống, rau củ, hải sản và thực phẩm đông lạnh, cửa "
+        "hàng không đổi trả theo nhu cầu thông thường sau khi giao. Nếu phát hiện "
+        "hàng sai, rách bao bì, bốc mùi hoặc mất lạnh, khách cần báo ngay khi nhận "
+        "hàng để được đồng kiểm và hỗ trợ đổi mới hoặc hoàn tiền.",
+    ),
 )
 
 
@@ -267,6 +322,18 @@ def _insert_seed_data(connection: sqlite3.Connection) -> None:
         ("SP002", "SKU-VNM-100", "Sữa tươi tiệt trùng Vinamilk 100% (Lốc 4 hộp)", "Đồ uống", 32000, 120, "Lốc", 1, 7, "Quy cách: một lốc gồm 4 hộp sữa tươi tiệt trùng 100%. Dùng trực tiếp sau khi mở hộp. Bảo quản hộp chưa mở ở nơi khô mát; sau khi mở cần bảo quản lạnh và dùng theo hướng dẫn trên bao bì. Thành phần dinh dưỡng chi tiết xem trên nhãn sản phẩm.", now_text),
         ("SP003", "SKU-RAU-500", "Rau cải ngọt hữu cơ VietGAP 500g", "Thực phẩm tươi sống", 18000, 45, "Gói", 0, 0, "Quy cách: gói 500 g rau cải ngọt hữu cơ VietGAP. Rửa sạch trước khi chế biến, phù hợp cho món luộc, xào hoặc nấu canh. Bảo quản trong ngăn mát và nên sử dụng sớm khi còn tươi. Không áp dụng đổi trả theo nhu cầu thông thường; trường hợp hư hỏng cần báo ngay khi nhận hàng.", now_text),
         ("SP004", "SKU-SUN-18L", "Bình đun siêu tốc Sunhouse 1.8L", "Gia dụng", 350000, 28, "Cái", 1, 7, "Quy cách: bình đun siêu tốc dung tích 1,8 lít. Công dụng: đun nước phục vụ pha trà, cà phê và nhu cầu sinh hoạt. Cách dùng: đặt trên đế khô, châm nước trong giới hạn chỉ báo và làm theo hướng dẫn kèm sản phẩm. Bảo quản: rút điện sau khi dùng, để nguội và lau khô bên ngoài. Chất liệu chi tiết chưa được cửa hàng xác nhận.", now_text),
+        ("SP005", "SKU-RICE-TH-5", "Gạo ST25 5kg", "Thực phẩm khô", 165000, 60, "Bao", 1, 7, "Quy cách: bao gạo ST25 sạch 5kg. Thành phần: hạt gạo trắng loại 1, có nguồn gốc rõ ràng. Công dụng: nấu cơm, xôi hoặc các món ăn hàng ngày. Cách dùng: vo gạo sạch trước khi nấu. Bảo quản nơi khô ráo, thoáng mát, tránh ẩm mốc và côn trùng.", now_text),
+        ("SP006", "SKU-OIL-01L", "Dầu ăn Simply 1 lít", "Gia vị", 52000, 85, "Chai", 1, 7, "Quy cách: chai dầu ăn Simply 1 lít. Thành phần và tỷ lệ dầu theo nhãn nhà sản xuất. Công dụng: chiên, xào, trộn món ăn. Cách dùng: đóng nắp sau khi dùng. Bảo quản nơi khô mát, tránh ánh nắng trực tiếp và nhiệt độ cao.", now_text),
+        ("SP007", "SKU-NOODLE-10", "Mì 3 Miền Gold gói 10 gói", "Mì và bún", 49000, 95, "Lốc", 1, 7, "Quy cách: lốc 10 gói mì ăn liền, mỗi gói kèm gói gia vị. Công dụng: chế biến món mì nhanh. Cách dùng: nấu mì trong nước sôi, tắt bếp, cho gói gia vị và trộn đều. Bảo quản nơi khô ráo, tránh ẩm.", now_text),
+        ("SP008", "SKU-COFFEE-500", "Cà phê G7 500g", "Đồ uống", 98000, 42, "Túi", 1, 7, "Quy cách: túi cà phê hòa tan G7 500g. Thành phần: cà phê hòa tan và phụ liệu theo nhãn nhà sản xuất. Công dụng: pha cà phê nóng hoặc đá. Cách dùng: pha theo khẩu vị; có thể tăng hoặc giảm lượng bột. Bảo quản khô ráo, kín nắp sau khi mở.", now_text),
+        ("SP009", "SKU-DETER-18", "Nước giặt Omo Comfort 1.8kg", "Đồ tẩy rửa", 128000, 36, "Túi", 1, 7, "Quy cách: túi 1,8kg dung dịch giặt. Công dụng: giặt quần áo thường và quần áo nhiều bẩn. Cách dùng: chia liều theo khối lượng và mức độ bẩn theo hướng dẫn trên bao bì. Bảo quản nơi khô ráo, tránh xa tầm tay trẻ em.", now_text),
+        ("SP010", "SKU-SHAMPOO-650", "Dầu gội Sunsilk mềm mượt 650ml", "Chăm sóc cá nhân", 89000, 48, "Chai", 1, 7, "Quy cách: chai 650ml dầu gội. Công dụng: làm sạch da đầu và tóc, hỗ trợ giữ tóc mềm mượt. Cách dùng: làm ướt tóc, xoa đều dầu gội và xả sạch. Bảo quản nơi khô mát, tránh ánh nắng trực tiếp.", now_text),
+        ("SP011", "SKU-PAN-SL28", "Chảo chống dính Sunhouse 28cm", "Gia dụng", 189000, 32, "Cái", 1, 7, "Quy cách: chảo chống dính đường kính 28cm, tay cầm chịu nhiệt. Công dụng: rán, xào và áp chảo. Cách dùng: dùng dụng cụ bằng gỗ/silicone, tránh dụng cụ kim loại. Bảo quản sạch khô và không rơm cọ rửa mạnh.", now_text),
+        ("SP012", "SKU-BREAD-300", "Bánh mì hoa cúc Kinh Đô 300g", "Bánh kẹo", 45000, 55, "Hộp", 1, 3, "Quy cách: hộp bánh mì hoa cúc 300g. Thành phần: bột mì, trứng, sữa, đường và phụ liệu theo nhãn. Công dụng: dùng ăn sáng hoặc ăn nhẹ. Cách dùng: dùng trực tiếp, có thể hâm nhẹ. Bảo quản nơi khô mát và đóng kín sau khi mở.", now_text),
+        ("SP013", "SKU-EGG-10", "Trứng gà ta hộp 10 quả", "Thực phẩm tươi sống", 39000, 50, "Hộp", 0, 0, "Quy cách: hộp 10 quả trứng gà ta. Công dụng: luộc, chiên, hấp hoặc nấu các món ăn. Cách dùng: rửa sạch bên ngoài trước chế biến, bảo đảm chín kỹ. Bảo quản trong ngăn mát và tránh va đập. Không đổi trả theo nhu cầu, chỉ hỗ trợ nếu phát hiện hư hỏng khi giao.", now_text),
+        ("SP014", "SKU-APPLE-1", "Táo Envy nhập khẩu 1kg", "Trái cây", 149000, 24, "Túi", 0, 0, "Quy cách: túi táo Envy nhập khẩu khoảng 1kg, kích thước có thể dao động. Công dụng: ăn trực tiếp, ép hoặc làm salad. Cách dùng: rửa sạch trước khi ăn. Bảo quản trong ngăn mát để giữ độ giòn. Trường hợp trái bể hoặc hư hỏng khi nhận hàng cần báo ngay để đồng kiểm.", now_text),
+        ("SP015", "SKU-SOAP-4X100", "Xà bông tắm Lifebuoy 4 cục", "Chăm sóc cá nhân", 56000, 70, "Hộp", 1, 7, "Quy cách: hộp 4 cục xà bông tắm 100g. Công dụng: làm sạch cơ thể và hỗ trợ loại bỏ bụi bẩn khi tắm rửa. Cách dùng: tạo bọt, dùng nhẹ nhàng và rửa sạch với nước. Bảo quản nơi khô ráo sau khi dùng để xà bông giữ thỏi lâu.", now_text),
+        ("SP016", "SKU-TISSUE-10", "Giấy vệ sinh cao cấp 10 cuộn", "Đồ dùng gia đình", 78000, 65, "Lốc", 1, 7, "Quy cách: lốc 10 cuộn giấy vệ sinh 2 hoặc 3 lớp tùy lô hàng. Công dụng: sử dụng trong phòng tắm, nhà vệ sinh và lau khô cơ thể. Cách dùng: lấy vừa đủ và bỏ giấy sau khi dùng theo quy định địa phương. Bảo quản nơi khô ráo, tránh ẩm và hóa chất.", now_text),
     ]
     connection.executemany(
         """
@@ -276,6 +343,28 @@ def _insert_seed_data(connection: sqlite3.Connection) -> None:
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         products,
+    )
+    product_images = {
+        "SP001": "https://images.unsplash.com/photo-1585515320310-259814833e62?auto=format&fit=crop&w=900&q=85",
+        "SP002": "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=900&q=85",
+        "SP003": "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85",
+        "SP004": "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=85",
+        "SP005": "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=900&q=85",
+        "SP006": "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=900&q=85",
+        "SP007": "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=900&q=85",
+        "SP008": "https://images.unsplash.com/photo-1447933601403-0c6688de566e?auto=format&fit=crop&w=900&q=85",
+        "SP009": "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=900&q=85",
+        "SP010": "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=900&q=85",
+        "SP011": "https://images.unsplash.com/photo-1584990347449-a58ee2ebc27d?auto=format&fit=crop&w=900&q=85",
+        "SP012": "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=900&q=85",
+        "SP013": "https://images.unsplash.com/photo-1506976785307-8732e854ad03?auto=format&fit=crop&w=900&q=85",
+        "SP014": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=900&q=85",
+        "SP015": "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=900&q=85",
+        "SP016": "https://images.unsplash.com/photo-1584556812952-905ffd0c611a?auto=format&fit=crop&w=900&q=85",
+    }
+    connection.executemany(
+        "UPDATE products SET image_url = ? WHERE product_id = ?",
+        [(image_url, product_id) for product_id, image_url in product_images.items()],
     )
 
     orders = [
@@ -379,22 +468,20 @@ def _insert_seed_data(connection: sqlite3.Connection) -> None:
             now_text,
         ),
     )
+    from backend.rag_engine import load_rag_documents
+
     chunks = [
-        (*chunk, "PUBLIC", None, "[]") for chunk in PUBLIC_CHUNKS
-    ]
-    chunks.append(
         (
-            "PRIV_NOTE_KH001",
-            "Đặc quyền thành viên Gold",
-            "CUSTOMER_HISTORY_NOTE",
-            "Đặc quyền thành viên hạng Gold (KH001): Khách hàng được miễn phí 100% "
-            "phí vận chuyển hai chiều khi phát sinh yêu cầu đổi trả hàng hợp lệ và "
-            "được ưu tiên xử lý phiếu hỗ trợ trong vòng 2 giờ.",
-            "PRIVATE",
-            "KH001",
+            document["doc_id"],
+            document["doc_title"],
+            document["category"],
+            document["answer"],
+            document["access_scope"],
+            document["customer_id"],
             "[]",
         )
-    )
+        for document in load_rag_documents()
+    ]
     connection.executemany(
         """
         INSERT INTO knowledge_chunks
@@ -410,11 +497,117 @@ def _insert_seed_data(connection: sqlite3.Connection) -> None:
         VALUES (?, ?, ?, ?, ?)
         """,
         [
-            ("SP001", "KH001", 5, "Nồi chiên dùng tiện cho bữa ăn gia đình; phần hướng dẫn đi kèm dễ theo dõi.", now_text),
-            ("SP002", "KH002", 5, "Sữa có vị dễ uống, lốc 4 hộp gọn và thuận tiện mang theo.", now_text),
-            ("SP002", "KH003", 4, "Đóng gói gọn, dùng cho bữa sáng nhanh; nhớ bảo quản lạnh sau khi mở hộp.", now_text),
-            ("SP003", "KH004", 5, "Rau còn tươi khi nhận, phù hợp để nấu canh và xào.", now_text),
-            ("SP004", "KH005", 4, "Bình có dung tích phù hợp nhu cầu gia đình; thao tác đun nước đơn giản.", now_text),
+            ("SP001", "KH001", 5, "Nồi chiên nóng nhanh và đồ ăn ít dầu hơn; thực phẩm giòn đều.", now_text),
+            ("SP001", "KH002", 4, "Khay đủ rộng cho bữa cơm gia đình, dễ rút ra vệ sinh.", now_text),
+            ("SP001", "KH003", 5, "Thao tác nút đơn giản, hướng dẫn tiếng Việt rõ ràng.", now_text),
+            ("SP001", "KH004", 3, "Hoạt động tốt nhưng tiếng kêu lúc chạy khá to.", now_text),
+            ("SP001", "KH005", 2, "Chất lượng chiên ổn nhưng lớp khay cảm thấy dễ trầy sau vài tuần.", now_text),
+            ("SP001", "KH001", 4, "Thức ăn tốn ít thời gian hơn nướng bằng lò; đáng mua cho gia đình nhỏ.", now_text),
+
+            ("SP002", "KH001", 5, "Sữa có vị nhẹ, uống lạnh rất ngon và bao bì dễ mở.", now_text),
+            ("SP002", "KH002", 5, "Lốc 4 hộp gọn nhẹ, tiện cho bữa sáng hoặc cho trẻ mang theo.", now_text),
+            ("SP002", "KH003", 4, "Hộp sữa đóng gói chắc; cần bảo quản lạnh ngay sau khi mở.", now_text),
+            ("SP002", "KH004", 3, "Ngon và tiện nhưng giá hơi cao so với mua theo hộp lớn.", now_text),
+            ("SP002", "KH005", 2, "Một hộp trong lốc bị móp nhẹ khi giao, vận chuyển cần cải thiện.", now_text),
+            ("SP002", "KH002", 4, "Vị không quá ngọt, phù hợp uống thường xuyên.", now_text),
+
+            ("SP003", "KH001", 5, "Rau sạch, giữ độ tươi sau khi chuyển hàng và nấu canh rất ngon.", now_text),
+            ("SP003", "KH002", 4, "Mỗi gói có lượng hợp lý cho gia đình nhỏ.", now_text),
+            ("SP003", "KH003", 3, "Rau tươi nhưng một vài lá hơi úa ở mép.", now_text),
+            ("SP003", "KH004", 5, "Đóng gói chắc, không bị dập và phù hợp xào luộc.", now_text),
+            ("SP003", "KH005", 2, "Lần này rau giao không đều và mau héo sau một ngày.", now_text),
+            ("SP003", "KH004", 4, "Giá hợp lý cho rau hữu cơ, thuận tiện đặt mỗi tuần.", now_text),
+
+            ("SP004", "KH001", 5, "Đun nước nhanh, dung tích vừa và tay cầm không nóng.", now_text),
+            ("SP004", "KH002", 4, "Thao tác đơn giản, công tắc bấm rõ; phù hợp gia đình hai người.", now_text),
+            ("SP004", "KH003", 3, "Bình hoạt động tốt nhưng phần nắp có hơi lỏng.", now_text),
+            ("SP004", "KH004", 5, "Tự ngắt điện khi sôi, rất tiện dùng buổi sáng.", now_text),
+            ("SP004", "KH005", 2, "Bình vừa mua đã phát tiếng kêu mạnh khi đun; cần kiểm tra.", now_text),
+            ("SP004", "KH003", 4, "Dễ vệ sinh bên ngoài, dung tích 1.8 lít đủ dùng.", now_text),
+
+            ("SP005", "KH001", 5, "Gạo nấu cơm mềm, ít vụn và mùi thơm rõ.", now_text),
+            ("SP005", "KH002", 4, "Bao gạo chắc, hạt đều và nấu nhanh.", now_text),
+            ("SP005", "KH003", 5, "Cơm để lâu vẫn không bị khô quá.", now_text),
+            ("SP005", "KH004", 3, "Chất lượng ổn nhưng mỗi túi có ít hạt vỡ.", now_text),
+            ("SP005", "KH005", 2, "Bao nhận về bị rách mép và rơi bột gạo.", now_text),
+            ("SP005", "KH003", 4, "Hợp nấu cơm gia đình, đóng gói vừa dễ cất.", now_text),
+
+            ("SP006", "KH001", 4, "Dầu chiên giòn món ăn nhưng không để lại mùi nặng.", now_text),
+            ("SP006", "KH002", 5, "Chai đóng nắp chắc, dễ rót và phù hợp nấu hằng ngày.", now_text),
+            ("SP006", "KH003", 3, "Dầu dùng ổn nhưng nhãn chai cần dễ đọc hơn.", now_text),
+            ("SP006", "KH004", 5, "Xào rau ngon, dầu không bị tạo bọt nhiều.", now_text),
+            ("SP006", "KH005", 2, "Chai giao bị chảy dầu tại nắp, cần đóng gói kỹ hơn.", now_text),
+            ("SP006", "KH004", 4, "Giá hợp lý, dung tích vừa cho gia đình.", now_text),
+
+            ("SP007", "KH001", 4, "Mì sợi mềm, gói gia vị nhiều vị phù hợp ăn nhanh.", now_text),
+            ("SP007", "KH002", 5, "Dễ nấu và lốc 10 gói tiết kiệm.", now_text),
+            ("SP007", "KH003", 3, "Mì ngon nhưng gói gia vị hơi mặn.", now_text),
+            ("SP007", "KH004", 4, "Thơm vị ăn liền, bao bì không bị rách.", now_text),
+            ("SP007", "KH005", 2, "Có hai gói bị vỡ vụn trong lốc khi nhận.", now_text),
+            ("SP007", "KH002", 4, "Thuận tiện chuẩn bị bữa sáng khi thiếu thời gian.", now_text),
+
+            ("SP008", "KH001", 5, "Cà phê pha tiện, vị đậm vừa phải và dễ pha cả nóng lẫn đá.", now_text),
+            ("SP008", "KH002", 4, "Vị thơm, hòa tan nhanh và không quá đắng.", now_text),
+            ("SP008", "KH003", 5, "Một bịch dùng khá lâu, phù hợp cả gia đình.", now_text),
+            ("SP008", "KH004", 3, "Vị ổn nhưng tôi muốn vị đậm hơn.", now_text),
+            ("SP008", "KH005", 2, "Túi bị rách mép nên cà phê có hơi vương ra ngoài.", now_text),
+            ("SP008", "KH003", 4, "Pha thêm sữa được ly cà phê ngon buổi sáng.", now_text),
+
+            ("SP009", "KH001", 5, "Giặt sạch quần áo hằng ngày và có mùi dễ chịu.", now_text),
+            ("SP009", "KH002", 4, "Túi to dùng lâu, nước giặt không làm bạc màu áo.", now_text),
+            ("SP009", "KH003", 3, "Giặt sạch đồ thường nhưng quần áo nhiều bẩn phải dùng thêm.", now_text),
+            ("SP009", "KH004", 5, "Nắp chai mở dễ, hương thơm lưu lại lâu.", now_text),
+            ("SP009", "KH005", 2, "Túi giao bị rỉ quanh miệng; hàng ngoài bị ướt.", now_text),
+            ("SP009", "KH001", 4, "Nước giặt đặc vừa, không cần dùng quá nhiều.", now_text),
+
+            ("SP010", "KH001", 5, "Dầu gội làm tóc mềm, mùi hương khá dễ chịu.", now_text),
+            ("SP010", "KH002", 4, "Tạo bọt tốt và xả sạch không còn nhờn.", now_text),
+            ("SP010", "KH003", 3, "Dùng ổn nhưng chai lớn không tiện cầm lâu.", now_text),
+            ("SP010", "KH004", 5, "Da đầu ít nhờn hơn sau buổi chiều.", now_text),
+            ("SP010", "KH005", 2, "Nắp chai dễ bung, dầu gội có rò rỉ khi vận chuyển.", now_text),
+            ("SP010", "KH002", 4, "Mùi nhẹ không gây khó chịu sau khi gội.", now_text),
+
+            ("SP011", "KH001", 5, "Chảo nóng đều, đồ rán ít dính khi dùng dụng cụ mềm.", now_text),
+            ("SP011", "KH002", 4, "Tay cầm chắc, đáy phẳng nằm vững trên bếp.", now_text),
+            ("SP011", "KH003", 3, "Chống dính tốt lúc đầu nhưng giảm sau nhiều lần rửa.", now_text),
+            ("SP011", "KH004", 5, "Dễ xào thức ăn và dọn chảo nhanh.", now_text),
+            ("SP011", "KH005", 2, "Lớp ngoài bị xước sau hai tuần dù đã dùng dụng cụ gỗ.", now_text),
+            ("SP011", "KH003", 4, "Đường kính 28cm vừa cho nồi thức ăn gia đình.", now_text),
+
+            ("SP012", "KH001", 5, "Bánh mềm, thơm và hợp ăn sáng cùng sữa.", now_text),
+            ("SP012", "KH002", 4, "Đóng gói sạch, bánh không bị nát khi giao.", now_text),
+            ("SP012", "KH003", 3, "Ngon nhưng hơi ngọt với khẩu vị gia đình.", now_text),
+            ("SP012", "KH004", 5, "Mở hộp dùng ngay, phù hợp làm quà nhẹ.", now_text),
+            ("SP012", "KH005", 2, "Hộp bánh hơi ẩm do giao trong thời tiết nóng.", now_text),
+            ("SP012", "KH004", 4, "Hương bánh nhẹ, ăn với cà phê rất hợp.", now_text),
+
+            ("SP013", "KH001", 5, "Trứng đều, không nứt và đóng hộp chắc.", now_text),
+            ("SP013", "KH002", 4, "Bảo quản lạnh thuận tiện; trứng luộc đúng độ.", now_text),
+            ("SP013", "KH003", 3, "Có hai quả kích thước nhỏ hơn dự kiến.", now_text),
+            ("SP013", "KH004", 5, "Lòng đỏ chắc và thơm khi chiên.", now_text),
+            ("SP013", "KH005", 2, "Hai quả bị vỡ trong hộp khi giao; bao bì cần chắc hơn.", now_text),
+            ("SP013", "KH003", 4, "Giá hợp lý, đủ số lượng để nấu cho gia đình.", now_text),
+
+            ("SP014", "KH001", 5, "Táo giòn, ngọt nhẹ và không bị sâu.", now_text),
+            ("SP014", "KH002", 4, "Túi táo sạch sẽ, kích thước khá đồng đều.", now_text),
+            ("SP014", "KH003", 3, "Trái có vị ổn nhưng một quả khá mềm.", now_text),
+            ("SP014", "KH004", 5, "Đóng gói đẹp, thích hợp làm món tráng miệng.", now_text),
+            ("SP014", "KH005", 2, "Trọng lượng túi ít hơn ghi trên nhãn.", now_text),
+            ("SP014", "KH001", 4, "Giòn và ngọt vừa, để tủ lạnh vẫn giữ độ ngon.", now_text),
+
+            ("SP015", "KH001", 5, "Xà bông tạo bọt tốt và có mùi sạch dễ chịu.", now_text),
+            ("SP015", "KH002", 4, "Cục xà bông dùng khá lâu nếu để khô sau tắm.", now_text),
+            ("SP015", "KH003", 3, "Tạo bọt tốt nhưng mùi mất nhanh sau vài giờ.", now_text),
+            ("SP015", "KH004", 5, "Rửa sạch da, tiện dùng cho cả nhà.", now_text),
+            ("SP015", "KH005", 2, "Một cục trong hộp bị tan mép vì bao bì ướt.", now_text),
+            ("SP015", "KH002", 4, "Giá hợp lý, hộp 4 cục đủ dùng lâu.", now_text),
+
+            ("SP016", "KH001", 5, "Giấy mềm, cuộn chắc và không bị rách dễ.", now_text),
+            ("SP016", "KH002", 4, "Giấy nhiều lớp, khá tiện và vệ sinh.", now_text),
+            ("SP016", "KH003", 3, "Chất lượng ổn nhưng cuộn hơi nhỏ.", now_text),
+            ("SP016", "KH004", 5, "Đóng gói gọn, số cuộn đủ dùng cho tháng.", now_text),
+            ("SP016", "KH005", 2, "Bao ngoài bị ẩm và có một cuộn trầy mép.", now_text),
+            ("SP016", "KH004", 4, "Giấy mềm vừa, không xơ và thấm tốt.", now_text),
         ],
     )
 
@@ -444,6 +637,8 @@ def _ensure_product_content_schema(connection: sqlite3.Connection) -> None:
     }
     if "description" not in product_columns:
         connection.execute("ALTER TABLE products ADD COLUMN description TEXT")
+    if "image_url" not in product_columns:
+        connection.execute("ALTER TABLE products ADD COLUMN image_url TEXT")
     connection.executescript(
         """
         CREATE TABLE IF NOT EXISTS product_comments (

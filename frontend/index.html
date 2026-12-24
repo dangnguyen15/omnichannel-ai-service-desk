@@ -119,6 +119,59 @@
         </div>
       </section>
 
+      <section id="productView" class="page-view" data-page="product" hidden>
+        <div class="product-view-toolbar">
+          <div class="content-wrap product-view-toolbar-inner">
+            <button id="closeProductDetail" class="text-button" type="button">
+              ← Cửa hàng
+            </button>
+            <span id="productViewCategory" class="product-view-category"></span>
+          </div>
+        </div>
+        <div class="content-wrap product-view-layout">
+          <div class="product-view-gallery">
+            <div id="productViewImageWrap" class="product-view-image-wrap">
+              <img id="productViewImage" class="product-view-image" alt="">
+            </div>
+          </div>
+          <section class="product-view-info" aria-labelledby="productViewName">
+            <p class="eyebrow">Sản phẩm của FreshMart</p>
+            <h1 id="productViewName"></h1>
+            <div id="productViewMeta" class="product-view-meta"></div>
+            <p id="productViewDescription" class="product-view-description"></p>
+            <button id="askAboutActiveProduct" class="button button-primary" type="button">
+              Hỏi CSKH về sản phẩm này
+            </button>
+          </section>
+          <section class="product-view-reviews" aria-labelledby="productReviewTitle">
+            <div class="section-title-row compact-title">
+              <div>
+                <p class="eyebrow">Chia sẻ trải nghiệm</p>
+                <h3 id="productReviewTitle">Nhận xét của khách hàng</h3>
+              </div>
+              <span id="productReviewSummary" class="result-count"></span>
+            </div>
+            <div id="productCommentsList" class="product-comments-list" aria-live="polite"></div>
+            <form id="productCommentForm" class="product-comment-form">
+              <label class="field-label" for="commentRating">Đánh giá của bạn</label>
+              <select id="commentRating" name="rating">
+                <option value="5">5 sao · Rất hài lòng</option>
+                <option value="4">4 sao · Hài lòng</option>
+                <option value="3">3 sao · Bình thường</option>
+                <option value="2">2 sao · Chưa hài lòng</option>
+                <option value="1">1 sao · Không hài lòng</option>
+              </select>
+              <label class="field-label" for="commentText">Bình luận</label>
+              <textarea id="commentText" name="comment_text" rows="3" maxlength="2000"
+                required placeholder="Chia sẻ cảm nhận thật của bạn về sản phẩm…"></textarea>
+              <button id="submitProductComment" class="button button-primary" type="submit">
+                Gửi nhận xét
+              </button>
+            </form>
+          </section>
+        </div>
+      </section>
+
       <section id="cartView" class="page-view" data-page="cart" hidden>
         <div class="subpage-banner">
           <div class="content-wrap">
@@ -366,6 +419,11 @@
                   <span>Mô tả</span>
                   <textarea name="description" rows="2" maxlength="2000" placeholder="Thông tin ngắn về sản phẩm"></textarea>
                 </label>
+                <label class="seller-field seller-field-wide">
+                  <span>URL ảnh sản phẩm</span>
+                  <input name="image_url" type="url" maxlength="2000"
+                    placeholder="https://.../san-pham.jpg">
+                </label>
               </div>
               <button class="button button-primary" type="submit">Thêm sản phẩm</button>
             </form>
@@ -423,6 +481,11 @@
         <strong>Xin chào bạn!</strong>
         <p>FreshMart có thể giúp gì cho bạn hôm nay?</p>
       </div>
+      <div id="chatActiveProduct" class="chat-active-product" hidden>
+        <span>Đang hỏi về</span>
+        <strong id="chatActiveProductName"></strong>
+        <button id="clearActiveProduct" type="button" aria-label="Bỏ sản phẩm đang chọn">×</button>
+      </div>
       <div class="chat-suggestions" aria-label="Câu hỏi gợi ý">
         <button type="button" data-question="Kiểm tra đơn hàng của tôi">Kiểm tra đơn hàng của tôi <span>→</span></button>
         <button type="button" data-question="Tôi đã đặt những sản phẩm gì?">Tôi đã đặt những sản phẩm gì? <span>→</span></button>
@@ -438,43 +501,6 @@
       <p class="chat-caption">FreshMart luôn sẵn lòng lắng nghe bạn</p>
     </aside>
 
-    <div id="productDetailBackdrop" class="product-detail-backdrop" hidden>
-      <section class="product-detail-dialog" role="dialog" aria-modal="true"
-        aria-labelledby="productDetailTitle">
-        <button id="closeProductDetail" class="product-detail-close" type="button"
-          aria-label="Đóng chi tiết sản phẩm">×</button>
-        <p class="eyebrow">Thông tin từ cửa hàng</p>
-        <h2 id="productDetailTitle">Chi tiết sản phẩm</h2>
-        <div id="productDetailMeta" class="product-detail-meta"></div>
-        <p id="productDetailDescription" class="product-detail-description"></p>
-        <section class="product-review-section" aria-labelledby="productReviewTitle">
-          <div class="section-title-row compact-title">
-            <div>
-              <p class="eyebrow">Chia sẻ trải nghiệm</p>
-              <h3 id="productReviewTitle">Nhận xét của khách hàng</h3>
-            </div>
-            <span id="productReviewSummary" class="result-count"></span>
-          </div>
-          <div id="productCommentsList" class="product-comments-list" aria-live="polite"></div>
-          <form id="productCommentForm" class="product-comment-form">
-            <label class="field-label" for="commentRating">Đánh giá của bạn</label>
-            <select id="commentRating" name="rating">
-              <option value="5">5 sao · Rất hài lòng</option>
-              <option value="4">4 sao · Hài lòng</option>
-              <option value="3">3 sao · Bình thường</option>
-              <option value="2">2 sao · Chưa hài lòng</option>
-              <option value="1">1 sao · Không hài lòng</option>
-            </select>
-            <label class="field-label" for="commentText">Bình luận</label>
-            <textarea id="commentText" name="comment_text" rows="3" maxlength="2000"
-              required placeholder="Chia sẻ cảm nhận thật của bạn về sản phẩm…"></textarea>
-            <button id="submitProductComment" class="button button-primary" type="submit">
-              Gửi nhận xét
-            </button>
-          </form>
-        </section>
-      </section>
-    </div>
 
     <div id="sellerLoginBackdrop" class="seller-login-backdrop" hidden>
       <section class="seller-login-card" role="dialog" aria-modal="true" aria-labelledby="sellerLoginTitle">

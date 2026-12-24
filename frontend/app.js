@@ -67,12 +67,16 @@
     sellerProductsList: byId("sellerProductsList"),
     sellerOrdersList: byId("sellerOrdersList"),
     sellerTicketsList: byId("sellerTicketsList"),
-    productDetailBackdrop: byId("productDetailBackdrop"),
     productCommentForm: byId("productCommentForm"),
     productCommentsList: byId("productCommentsList"),
     productCommentText: byId("commentText"),
     productCommentRating: byId("commentRating"),
     submitProductComment: byId("submitProductComment"),
+    chatActiveProduct: byId("chatActiveProduct"),
+    chatActiveProductName: byId("chatActiveProductName"),
+    clearActiveProduct: byId("clearActiveProduct"),
+    askAboutActiveProduct: byId("askAboutActiveProduct"),
+    chatSuggestions: document.querySelector(".chat-suggestions"),
   };
 
   const SELLER_OPTION = "SELLER01";
@@ -110,6 +114,28 @@
     const searchText = `${product.name || ""} ${product.category || ""}`;
     return artStyles.find((style) => style.test.test(searchText))
       || { icon: "🛍️", background: "#f0f3e8", label: "Lựa chọn cho gia đình" };
+  }
+
+  function setActiveProduct(product) {
+    state.activeProductId = product ? String(product.product_id) : "";
+    if (!ui.chatActiveProduct) return;
+    if (!product) {
+      ui.chatActiveProduct.hidden = true;
+      ui.chatActiveProductName.textContent = "";
+      ui.chatSuggestions.innerHTML = `
+        <button type="button" data-question="Kiểm tra đơn hàng của tôi">Kiểm tra đơn hàng của tôi <span>→</span></button>
+        <button type="button" data-question="Tôi đã đặt những sản phẩm gì?">Tôi đã đặt những sản phẩm gì? <span>→</span></button>
+        <button type="button" data-question="Chính sách đổi trả thế nào?">Chính sách đổi trả thế nào? <span>→</span></button>
+        <button type="button" data-question="Tôi cần hỗ trợ về đơn hàng">Tôi cần hỗ trợ về đơn hàng <span>→</span></button>`;
+      return;
+    }
+    ui.chatActiveProductName.textContent = product.name;
+    ui.chatActiveProduct.hidden = false;
+    ui.chatSuggestions.innerHTML = `
+      <button type="button" data-question="Khách hàng đánh giá sản phẩm này thế nào?">Khách đánh giá sản phẩm này thế nào? <span>→</span></button>
+      <button type="button" data-question="Sản phẩm này có đặc điểm và cách bảo quản thế nào?">Đặc điểm và cách bảo quản <span>→</span></button>
+      <button type="button" data-question="Giá và tồn kho của sản phẩm này?">Giá và tồn kho <span>→</span></button>
+      <button type="button" data-question="Sản phẩm này đổi trả trong điều kiện nào?">Điều kiện đổi trả <span>→</span></button>`;
   }
 
   async function request(url, options = {}) {
@@ -167,11 +193,16 @@
   }
 
   function navigate(view, { updateHash = true } = {}) {
+    const productHash = String(view).startsWith("product/");
+    const requestedView = productHash ? "product" : view;
     const allowedViews = state.isSeller
       ? ["seller"]
-      : ["store", "cart", "account"];
-    const nextView = allowedViews.includes(view) ? view : (state.isSeller ? "seller" : "store");
+      : ["store", "cart", "account", "product"];
+    const nextView = allowedViews.includes(requestedView)
+      ? requestedView
+      : (state.isSeller ? "seller" : "store");
     state.currentView = nextView;
+    if (nextView !== "product") setActiveProduct(null);
     document.querySelectorAll(".page-view").forEach((section) => {
       const active = section.dataset.page === nextView;
       section.hidden = !active;
@@ -192,13 +223,32 @@
       ui.chatDrawer.hidden = true;
       ui.chatToggle.setAttribute("aria-expanded", "false");
     }
-    if (updateHash && window.location.hash !== `#${nextView}`) {
-      window.history.pushState({ view: nextView }, "", `#${nextView}`);
+    const hashTarget = productHash ? view : nextView;
+    if (updateHash && window.location.hash !== `#${hashTarget}`) {
+      window.history.pushState({ view: hashTarget }, "", `#${hashTarget}`);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (nextView === "account") loadOrders().catch((error) => showToast(error.message));
     if (nextView === "cart") renderCart();
     if (nextView === "seller") loadSellerData().catch((error) => showToast(error.message));
+  }
+
+  function handleHashNavigation() {
+    const hash = window.location.hash.slice(1);
+    if (hash.startsWith("product/")) {
+      const productId = decodeURIComponent(hash.slice("product/".length));
+      navigate(`product/${productId}`, { updateHash: false });
+      openProductDetails(productId).catch((error) =>
+        showToast(error.message),
+      );
+      return;
+    }
+    const allowedViews = state.isSeller
+      ? ["seller"]
+      : ["store", "cart", "account"];
+    navigate(allowedViews.includes(hash) ? hash : "store", {
+      updateHash: false,
+    });
   }
 
   async function loadCustomers(preferredId = state.customerId) {
@@ -267,16 +317,29 @@
       (item) => String(item.product_id) === productId,
     );
     if (!product) return;
-    state.activeProductId = productId;
-    byId("productDetailTitle").textContent = product.name;
-    byId("productDetailMeta").textContent =
-      `${product.category || "Bách hóa"} · ${product.unit || "Đơn vị"} · ${money(product.price)} · Còn ${Number(product.stock) || 0} ${product.unit || "món"}`;
-    byId("productDetailDescription").textContent = product.description
+    setActiveProduct(product);
+    navigate(`product/${productId}`, { updateHash: true });
+    byId("productViewName").textContent = product.name;
+    byId("productViewCategory").textContent =
+      product.category || "Bách hóa";
+    byId("productViewMeta").textContent =
+      `${money(product.price)} · Còn ${Number(product.stock) || 0} ${product.unit || "món"}`;
+    byId("productViewDescription").textContent = product.description
       || "Cửa hàng chưa cập nhật mô tả chi tiết cho sản phẩm này.";
+    const image = byId("productViewImage");
+    if (product.image_url) {
+      image.src = product.image_url;
+      image.alt = product.name;
+      byId("productViewImageWrap").hidden = false;
+      image.onerror = () => {
+        byId("productViewImageWrap").hidden = true;
+      };
+    } else {
+      image.removeAttribute("src");
+      byId("productViewImageWrap").hidden = true;
+    }
     ui.productCommentsList.innerHTML =
       '<p class="product-comments-empty">Đang tải nhận xét…</p>';
-    ui.productDetailBackdrop.hidden = false;
-    byId("closeProductDetail").focus();
     try {
       await loadProductComments(productId);
     } catch (error) {
@@ -286,8 +349,7 @@
   }
 
   function closeProductDetails() {
-    ui.productDetailBackdrop.hidden = true;
-    state.activeProductId = "";
+    navigate("store");
   }
 
   async function submitProductComment(event) {
@@ -402,9 +464,13 @@
         Math.max(1, stock),
       );
       const soldOut = stock <= 0;
+      const productImage = product.image_url
+        ? `<img class="product-photo" src="${escapeHtml(product.image_url)}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.hidden=true">`
+        : "";
       return `
         <article class="product-card" data-product-card="${escapeHtml(id)}">
           <div class="product-art" style="--art-bg:${art.background}">
+            ${productImage}
             <span class="product-art-icon" aria-hidden="true">${art.icon}</span>
             <span class="product-art-label">${escapeHtml(art.label)}</span>
           </div>
@@ -697,6 +763,11 @@
                 <span>Mô tả</span>
                 <textarea name="description" rows="2" maxlength="2000">${escapeHtml(product.description || "")}</textarea>
               </label>
+              <label class="seller-field seller-field-wide">
+                <span>URL ảnh sản phẩm</span>
+                <input name="image_url" type="url" maxlength="2000"
+                  value="${escapeHtml(product.image_url || "")}" placeholder="https://.../san-pham.jpg">
+              </label>
             </div>
             <button class="button button-outline" type="submit">Lưu thay đổi</button>
           </form>
@@ -877,6 +948,7 @@
       price: Number(formData.get("price")),
       stock: Number(formData.get("stock")),
       description: String(formData.get("description") || "").trim() || null,
+      image_url: String(formData.get("image_url") || "").trim() || null,
     };
     try {
       const product = await sellerRequest("/api/seller/products", {
@@ -903,6 +975,7 @@
       price: Number(formData.get("price")),
       stock: Number(formData.get("stock")),
       description: String(formData.get("description") || "").trim(),
+      image_url: String(formData.get("image_url") || "").trim() || null,
     };
     try {
       await sellerRequest(
@@ -1143,6 +1216,7 @@
           channel: "Web",
           message,
           session_id: activeSessionId,
+          active_product_id: state.activeProductId || null,
         }),
       });
       if (state.customerId !== activeCustomerId) return;
@@ -1165,6 +1239,7 @@
     byId("resetButton").disabled = true;
     try {
       await request("/api/reset-db", { method: "POST" });
+      setActiveProduct(null);
       state.cart.clear();
       state.productQuantities.clear();
       state.orderFilter = "all";
@@ -1188,17 +1263,8 @@
     button.addEventListener("click", () => navigate(button.dataset.view));
   });
 
-  window.addEventListener("popstate", () => {
-    navigate(window.location.hash.slice(1), { updateHash: false });
-  });
   window.addEventListener("hashchange", () => {
-    const requestedView = window.location.hash.slice(1);
-    const allowedViews = state.isSeller
-      ? ["seller"]
-      : ["store", "cart", "account"];
-    if (allowedViews.includes(requestedView) && requestedView !== state.currentView) {
-      navigate(requestedView, { updateHash: false });
-    }
+    handleHashNavigation();
   });
 
   ui.customerSelect.addEventListener("change", () => changeCustomer(ui.customerSelect.value));
@@ -1222,20 +1288,37 @@
   ui.sellerOrdersList.addEventListener("submit", updateSellerOrder);
   ui.sellerTicketsList.addEventListener("submit", updateSellerTicket);
   ui.productCommentForm.addEventListener("submit", submitProductComment);
+  ui.clearActiveProduct.addEventListener("click", () => setActiveProduct(null));
+  ui.chatSuggestions.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-question]");
+    if (!button) return;
+    ui.chatDrawer.hidden = false;
+    ui.chatToggle.setAttribute("aria-expanded", "true");
+    sendChat(null, button.dataset.question);
+  });
+  ui.askAboutActiveProduct.addEventListener("click", () => {
+    if (!state.activeProductId) return;
+    const drawer = ui.chatDrawer;
+    drawer.hidden = false;
+    ui.chatToggle.setAttribute("aria-expanded", "true");
+    ui.chatInput.focus();
+  });
   byId("closeProductDetail").addEventListener("click", closeProductDetails);
-  ui.productDetailBackdrop.addEventListener("click", (event) => {
-    if (event.target === ui.productDetailBackdrop) closeProductDetails();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !ui.productDetailBackdrop.hidden) {
-      closeProductDetails();
-    }
-  });
   ui.productSearch.addEventListener("input", renderProducts);
   ui.inStockOnly.addEventListener("change", renderProducts);
   ui.sortProducts.addEventListener("change", renderProducts);
 
   ui.productGrid.addEventListener("click", (event) => {
+    const card = event.target.closest("[data-product-card]");
+    if (
+      card
+      && !event.target.closest("[data-product-details]")
+      && !event.target.closest("[data-quantity-action]")
+      && !event.target.closest("[data-add-product]")
+    ) {
+      openProductDetails(String(card.dataset.productCard));
+      return;
+    }
     const detailButton = event.target.closest("[data-product-details]");
     if (detailButton) {
       openProductDetails(String(detailButton.dataset.productDetails));
@@ -1293,22 +1376,22 @@
       sendChat();
     }
   });
-  document.querySelectorAll("[data-question]").forEach((button) => {
-    button.addEventListener("click", () => {
-      ui.chatDrawer.hidden = false;
-      ui.chatToggle.setAttribute("aria-expanded", "true");
-      sendChat(null, button.dataset.question);
-    });
-  });
 
   async function initialize() {
     const initialHash = window.location.hash.slice(1);
-    if (["store", "cart", "account"].includes(initialHash)) state.currentView = initialHash;
-    navigate(state.currentView, { updateHash: false });
     try {
       await loadCustomers("");
       await Promise.all([loadProducts(), loadOrders(), loadAddresses()]);
-      navigate(state.currentView, { updateHash: false });
+      if (initialHash.startsWith("product/")) {
+        handleHashNavigation();
+      } else {
+        navigate(
+          ["store", "cart", "account"].includes(initialHash)
+            ? initialHash
+            : "store",
+          { updateHash: false },
+        );
+      }
     } catch (error) {
       showToast(error.message);
     }

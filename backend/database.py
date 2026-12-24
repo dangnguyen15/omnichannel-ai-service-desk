@@ -191,6 +191,7 @@ def get_store_products() -> list[dict[str, Any]]:
             """
             SELECT p.product_id, p.sku, p.name, p.category, p.price, p.stock,
                    p.unit, p.is_returnable, p.return_window_days, p.description,
+                   p.image_url,
                    COUNT(pc.comment_id) AS comment_count,
                    ROUND(AVG(pc.rating), 1) AS average_rating
             FROM products AS p
@@ -208,6 +209,7 @@ def get_store_product(product_id: str) -> dict[str, Any] | None:
             """
             SELECT p.product_id, p.sku, p.name, p.category, p.price, p.stock,
                    p.unit, p.is_returnable, p.return_window_days, p.description,
+                   p.image_url,
                    COUNT(pc.comment_id) AS comment_count,
                    ROUND(AVG(pc.rating), 1) AS average_rating
             FROM products AS p
@@ -353,11 +355,13 @@ def sync_product_chunks(
             f"Đánh giá sản phẩm {product_name}: {len(review_rows)} bình luận, "
             f"điểm trung bình {average_rating:.1f} trên 5 sao."
         )
-        review_contents.extend(
-            f"{row['full_name']} đánh giá {row['rating']} trên 5 sao: "
-            f"{row['comment_text']}"
-            for row in review_rows
-        )
+        for row in review_rows:
+            review_contents.append(
+                f"Sản phẩm: {product_name}. "
+                f"Khách hàng: {row['full_name']}. "
+                f"Rating: {int(row['rating'])}/5 sao. "
+                f"Bình luận: {row['comment_text']}"
+            )
 
     from backend.rag_engine import chunk_product_text
 
@@ -852,7 +856,7 @@ def get_seller_products() -> list[dict[str, Any]]:
         rows = connection.execute(
             """
             SELECT product_id, sku, name, category, price, stock, unit,
-                   is_returnable, return_window_days, description, updated_at
+                   is_returnable, return_window_days, description, image_url, updated_at
             FROM products
             ORDER BY product_id
             """
@@ -867,6 +871,7 @@ def create_seller_product(
     price: float,
     stock: int,
     description: str | None = None,
+    image_url: str | None = None,
     is_returnable: bool = True,
     return_window_days: int = 7,
 ) -> dict[str, Any]:
@@ -902,8 +907,8 @@ def create_seller_product(
             """
             INSERT INTO products
                 (product_id, sku, name, category, price, stock, unit,
-                 is_returnable, return_window_days, description, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 is_returnable, return_window_days, description, image_url, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 product_id,
@@ -916,6 +921,7 @@ def create_seller_product(
                 int(is_returnable),
                 return_window_days,
                 product_description,
+                image_url.strip() if image_url and image_url.strip() else None,
                 now,
             ),
         )
@@ -936,6 +942,7 @@ def update_seller_product(
         "price",
         "stock",
         "description",
+        "image_url",
         "is_returnable",
         "return_window_days",
     }
@@ -960,7 +967,7 @@ def update_seller_product(
         if existing is None:
             return None
         cleaned_values = {
-            key: value.strip() if key in {"name", "category", "unit"} else value
+            key: value.strip() if key in {"name", "category", "unit", "image_url"} else value
             for key, value in selected
         }
         name = cleaned_values.get("name", existing["name"])

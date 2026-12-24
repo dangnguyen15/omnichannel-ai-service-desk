@@ -21,6 +21,107 @@ from backend.config import (
     STAGE1_CONFIDENCE_THRESHOLD,
 )
 
+RAG_DATA_DIR = BASE_DIR / "data" / "rag"
+PRODUCT_ALIASES_FILE = RAG_DATA_DIR / "product_aliases.json"
+
+
+@lru_cache(maxsize=1)
+def load_product_aliases() -> tuple[dict[str, Any], ...]:
+    if not PRODUCT_ALIASES_FILE.is_file():
+        return ()
+    try:
+        payload = json.loads(
+            PRODUCT_ALIASES_FILE.read_text(encoding="utf-8")
+        )
+    except (json.JSONDecodeError, OSError) as error:
+        raise ValueError(
+            f"Invalid product alias JSON: {PRODUCT_ALIASES_FILE.name}"
+        ) from error
+    if not isinstance(payload, dict) or not isinstance(
+        payload.get("products"), list
+    ):
+        raise ValueError(
+            "product_aliases.json must contain a 'products' array."
+        )
+
+    aliases: list[dict[str, Any]] = []
+    for item in payload["products"]:
+        if not isinstance(item, dict):
+            raise ValueError("Each product alias entry must be an object.")
+        product_id = item.get("product_id")
+        canonical_name = item.get("canonical_name")
+        alias_values = item.get("aliases")
+        if (
+            not isinstance(product_id, str)
+            or not isinstance(canonical_name, str)
+            or not isinstance(alias_values, list)
+        ):
+            raise ValueError(
+                "Product alias entries require product_id, canonical_name "
+                "and aliases."
+            )
+        cleaned_aliases = [
+            str(alias).strip()
+            for alias in alias_values
+            if isinstance(alias, str) and alias.strip()
+        ]
+        aliases.append(
+            {
+                "product_id": product_id,
+                "canonical_name": canonical_name.strip(),
+                "aliases": cleaned_aliases,
+            }
+        )
+    return tuple(aliases)
+
+
+@lru_cache(maxsize=1)
+def load_rag_documents() -> tuple[dict[str, Any], ...]:
+    if not RAG_DATA_DIR.is_dir():
+        return ()
+
+    documents: list[dict[str, Any]] = []
+    required = {
+        "label",
+        "doc_id",
+        "doc_title",
+        "category",
+        "access_scope",
+        "customer_id",
+        "answer",
+        "questions",
+    }
+    for path in sorted(RAG_DATA_DIR.glob("*.json"), key=lambda item: item.name):
+        if path.name == PRODUCT_ALIASES_FILE.name:
+            continue
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as error:
+            raise ValueError(f"Invalid RAG JSON file: {path.name}") from error
+        if not isinstance(payload, dict):
+            raise ValueError(f"RAG JSON must contain an object: {path.name}")
+        missing = required - payload.keys()
+        if missing:
+            raise ValueError(
+                f"RAG JSON {path.name} is missing fields: "
+                f"{', '.join(sorted(missing))}"
+            )
+        if payload["access_scope"] not in {"PUBLIC", "PRIVATE"}:
+            raise ValueError(
+                f"Invalid access_scope in RAG JSON {path.name}: "
+                f"{payload['access_scope']}"
+            )
+        if not isinstance(payload["questions"], list) or not payload["questions"]:
+            raise ValueError(
+                f"RAG JSON {path.name} must contain at least one sample question."
+            )
+        if not isinstance(payload["answer"], str) or not payload["answer"].strip():
+            raise ValueError(f"RAG JSON {path.name} must contain a non-empty answer.")
+        payload["_source_file"] = path.name
+        documents.append(payload)
+    return tuple(documents)
+
+
 INTENT_ANCHORS = {
     "ORDER_STATUS": (
         "Đơn hàng của tôi đang ở đâu, tình trạng giao hàng và mã vận đơn thế nào?",
@@ -49,6 +150,24 @@ _CONCEPTS = {
         "doi tra",
         "hoan hang",
         "hoan tien",
+        "tra hang",
+        "tra lai",
+        "tra lai don",
+        "tra don lai",
+        "gui lai hang",
+        "gui lai san pham",
+        "khong muon san pham",
+        "tra lai san pham",
+        "gui lai san pham",
+        "khong muon san pham",
+        "khong muon hang",
+        "tra lai san pham",
+        "hoan san pham",
+        "quy trinh tra hang",
+        "huy mua",
+        "khong muon hang",
+        "hoan tra",
+        "hoan lai",
         "7 ngay",
         "bao nhieu ngay",
         "nguyen tem",
@@ -321,6 +440,30 @@ def cosine_similarity(vector_a: list[float], vector_b: list[float]) -> float:
     return float(np.dot(left, right) / (left_norm * right_norm))
 
 
+def match_rag_documents(
+    query: str,
+    customer_id: str | None = None,
+) -> list[dict[str, Any]]:
+    query_vector = embed_text(query)
+    matches: list[dict[str, Any]] = []
+    for document in load_rag_documents():
+        if document["access_scope"] == "PRIVATE":
+            if customer_id is not None and document["customer_id"] != customer_id:
+                continue
+        scores = [
+            cosine_similarity(query_vector, embed_text(str(question)))
+            for question in document["questions"]
+            if isinstance(question, str) and question.strip()
+        ]
+        score = max(scores, default=0.0)
+        if score >= 0.25:
+            matches.append({**document, "score": score})
+    matches.sort(
+        key=lambda item: (-item["score"], item["doc_id"])
+    )
+    return matches
+
+
 def retrieve_relevant_chunks(
     query: str,
     customer_id: str,
@@ -333,6 +476,16 @@ def retrieve_relevant_chunks(
     from backend.database import get_accessible_chunks
 
     query_vector = embed_text(query)
+    rag_documents = load_rag_documents()
+    example_scores: dict[str, float] = {}
+    for document in rag_documents:
+        scores = [
+            cosine_similarity(query_vector, embed_text(str(question)))
+            for question in document["questions"]
+            if isinstance(question, str) and question.strip()
+        ]
+        example_scores[document["doc_id"]] = max(scores, default=0.0)
+
     scored_chunks = []
     for chunk in get_accessible_chunks(customer_id):
         try:
@@ -351,6 +504,9 @@ def retrieve_relevant_chunks(
             raise ValueError(
                 f"Invalid embedding vector for knowledge chunk {chunk['chunk_id']}."
             ) from error
+        example_score = example_scores.get(chunk["doc_id"], 0.0)
+        if example_score >= 0.25:
+            score = max(score, 0.55 + 0.20 * example_score)
         if score < min_sim:
             continue
         scored_chunks.append(
@@ -428,6 +584,34 @@ def classify_intent(query: str) -> dict[str, Any]:
             "confidence": 1.0,
             "scores": {},
         }
+
+    json_scores: dict[str, float] = {}
+    query_vector = embed_text(query)
+    for document in load_rag_documents():
+        label = str(document["label"]).upper()
+        scores = [
+            cosine_similarity(query_vector, embed_text(str(question)))
+            for question in document["questions"]
+            if isinstance(question, str) and question.strip()
+        ]
+        document_score = max(scores, default=0.0)
+        if label in {"COMPLAINT_DAMAGE", "COMPLAINT_PROCESS"}:
+            intent = "COMPLAINT"
+        elif label == "PRODUCT_REVIEW":
+            intent = "PRODUCT_INFO"
+        else:
+            intent = "RETURN_POLICY"
+        json_scores[intent] = max(json_scores.get(intent, 0.0), document_score)
+
+    if json_scores:
+        json_intent = max(json_scores, key=json_scores.get)
+        json_confidence = json_scores[json_intent]
+        if json_confidence >= 0.25:
+            return {
+                "intent": json_intent,
+                "confidence": json_confidence,
+                "scores": json_scores,
+            }
 
     complaint = any(_contains_phrase(normalized, term) for term in _COMPLAINT_TERMS)
     returning = any(_contains_phrase(normalized, term) for term in _RETURN_TERMS)
